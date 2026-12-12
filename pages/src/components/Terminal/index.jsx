@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { QUICK_COMMANDS } from './commands';
-import useTerminal, { FONT_SIZES, THEMES, COLORS } from './hooks/useTerminal';
+import useTerminal, { FONT_SIZES, FONT_SCALES, THEMES, COLORS } from './hooks/useTerminal';
 import TerminalItem from './TerminalItem';
 import { HOME } from './data/filesystem';
 import terminal from '@assets/data/terminal/terminal.json';
@@ -9,7 +9,31 @@ import miitLogo from '@assets/images/miit-logo.png';
 import './Terminal.css';
 
 const PROMPT_HOST = terminal.hostname.split(':')[0];
-const PRIMARY_COMMANDS = ['projects', 'resume', 'contact'];
+// These stay available as typed commands but have no always-visible button.
+const HIDDEN_QUICK_COMMANDS = ['projects', 'resume', 'contact'];
+
+const supportsTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+
+// Marks which edges of a horizontally scrolling row still have hidden content.
+function useScrollFade(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const update = () => {
+      const more = el.scrollWidth - el.clientWidth > 2;
+      const atStart = el.scrollLeft <= 2;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+      el.dataset.fade = !more ? 'none' : (atStart ? 'end' : (atEnd ? 'start' : 'both'));
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [ref]);
+}
 
 export function formatPrompt(cwd = HOME) {
   const path = cwd === HOME
@@ -24,6 +48,7 @@ export default function Terminal() {
   const icpDialogRef = useRef(null);
   const icpCloseRef = useRef(null);
   const settingsTriggerRef = useRef(null);
+  const secondaryRef = useRef(null);
   const {
     history, inputValue, handleInputChange,
     tabHint, announcement,
@@ -36,6 +61,18 @@ export default function Terminal() {
     rootRef, bottomRef, inputRef, latestEntryRef,
     handleRootClick, handleKeyDown, handleQuickCmd,
   } = useTerminal();
+
+  useScrollFade(secondaryRef);
+
+  // Keep the page background and browser UI color in step with the chosen theme.
+  useEffect(() => {
+    const bg = rootRef.current && getComputedStyle(rootRef.current).getPropertyValue('--t-bg').trim();
+    if (!bg) return;
+    document.body.style.background = bg;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+  }, [theme, rootRef]);
+
+  const touch = supportsTouch();
 
   useEffect(() => {
     if (!settingsOpen) return undefined;
@@ -91,7 +128,7 @@ export default function Terminal() {
     <div
       ref={rootRef}
       className="t-root"
-      style={{ fontSize: FONT_SIZES[fontSize] }}
+      style={{ '--t-fs-scale': FONT_SCALES[fontSize] }}
       data-theme={theme}
       data-color={accentColor}
       onClick={handleRootClick}
@@ -195,8 +232,8 @@ export default function Terminal() {
         </button>
         {settingsOpen && (
           <div id="terminal-settings" className="t-settings-panel" aria-label="Display settings" onClick={e => e.stopPropagation()}>
-            <div className="t-settings-label">{ui.terminal.settingsPanel.fontSize}</div>
-            <div className="t-settings-options">
+            <div className="t-settings-label" id="t-set-font">{ui.terminal.settingsPanel.fontSize}</div>
+            <div className="t-settings-options" role="group" aria-labelledby="t-set-font">
               {Object.keys(FONT_SIZES).map(size => (
                 <button
                   key={size}
@@ -210,8 +247,8 @@ export default function Terminal() {
               ))}
             </div>
 
-            <div className="t-settings-label t-settings-section">{ui.terminal.settingsPanel.background}</div>
-            <div className="t-settings-options">
+            <div className="t-settings-label t-settings-section" id="t-set-bg">{ui.terminal.settingsPanel.background}</div>
+            <div className="t-settings-options" role="group" aria-labelledby="t-set-bg">
               {THEMES.map(t => (
                 <button
                   key={t.key}
@@ -225,8 +262,8 @@ export default function Terminal() {
               ))}
             </div>
 
-            <div className="t-settings-label t-settings-section">{ui.terminal.settingsPanel.accentColor}</div>
-            <div className="t-settings-options">
+            <div className="t-settings-label t-settings-section" id="t-set-accent">{ui.terminal.settingsPanel.accentColor}</div>
+            <div className="t-settings-options" role="group" aria-labelledby="t-set-accent">
               {COLORS.map(c => (
                 <button
                   key={c.key}
@@ -246,13 +283,8 @@ export default function Terminal() {
 
       {/* Quick Command Buttons */}
       <nav className="t-quick-cmds" aria-label="Portfolio commands" onClick={e => e.stopPropagation()}>
-        <div className="t-primary-commands">
-          {PRIMARY_COMMANDS.map(cmd => (
-            <button key={cmd} className="t-quick-btn t-primary-command" onClick={() => handleQuickCmd(cmd)} type="button">{cmd}</button>
-          ))}
-        </div>
-        <div className="t-secondary-commands">
-          {QUICK_COMMANDS.filter(cmd => !PRIMARY_COMMANDS.includes(cmd)).map(cmd => (
+        <div className="t-secondary-commands" ref={secondaryRef}>
+          {QUICK_COMMANDS.filter(cmd => !HIDDEN_QUICK_COMMANDS.includes(cmd)).map(cmd => (
             <button
               key={cmd}
               className="t-quick-btn"
@@ -289,10 +321,10 @@ export default function Terminal() {
       <main id="terminal-content" className="t-output" tabIndex={-1} aria-label="Portfolio and terminal output">
         <h1 className="t-sr-only">Hongzhe Xie — Software engineering portfolio</h1>
         {history.map(entry => (
-          <div ref={entry === history[history.length - 1] ? latestEntryRef : null} key={entry.id} className="t-entry">
+          <div ref={entry === history[history.length - 1] ? latestEntryRef : null} key={entry.id} className="t-entry" role="group" aria-label={entry.cmd ? `Command: ${entry.cmd}` : 'Welcome'}>
             {entry.cmd && (
               <div className="t-prompt-line">
-                <span className="t-prompt">{formatPrompt(entry.cwd)}</span>
+                <span className="t-prompt" aria-hidden="true">{formatPrompt(entry.cwd)}</span>
                 <span className="t-cmd-text">&nbsp;{entry.cmd}</span>
               </div>
             )}
@@ -321,7 +353,11 @@ export default function Terminal() {
             aria-describedby="terminal-input-help"
           />
         </div>
-        <p id="terminal-input-help" className="t-input-help">Type a command or use the buttons above. Ctrl+Space completes; Tab moves between controls.</p>
+        <p id="terminal-input-help" className="t-sr-only">
+          {touch
+            ? 'Tap a button above, or type a command and press Enter.'
+            : 'Type a command and press Enter. ↑/↓ browse history; Ctrl+Space completes.'}
+        </p>
         {tabHint && <div className="t-line t-dim">{tabHint}</div>}
 
         <div ref={bottomRef} />

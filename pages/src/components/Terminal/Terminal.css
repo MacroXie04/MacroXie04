@@ -7,14 +7,26 @@
   --t-bg-card:   #141414;
   --t-border:    #2A2A2A;
   --t-text:      #E5E5E5;
-  --t-dim:       #888888;
-  --t-green:     #39D353;
+  --t-dim:       #9A9A9A;
+  --t-accent:     #39D353;
   --t-blue:      #58A6FF;
   --t-orange:    #FFA657;
   --t-red:       #FF6B6B;
-  --t-keyword:   #FFA657;
-  --t-string:    #39D353;
+ 
   --t-comment:   #9AA6B2;
+  /* Fixed semantic colors for fun-command output (ignore the accent setting). */
+  --t-fx-green:  #39D353;
+  --t-fx-red:    #FF6B6B;
+  --t-fx-orange: #FFA657;
+  --t-fx-yellow: #F9E2AF;
+  --t-fx-cyan:   #56D3C2;
+  --t-fx-blue:   #58A6FF;
+  --t-fx-purple: #BD93F9;
+  --t-fx-grey:   #888888;
+  --z-dropdown:  100;
+  --z-modal:     1000;
+  --z-skip:      2000;
+  --z-overlay:   3000;
   --t-font:      'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, 'Courier New', monospace;
 }
 
@@ -39,8 +51,8 @@
   --t-text:    #ECEFF4;
   --t-dim:     #B2BDCF;
   --t-comment: #B2BDCF;
-  --t-green:   #6ADE81;
-  --t-string:  #6ADE81;
+  --t-accent:   #6ADE81;
+ 
   --t-blue:    #82BEFF;
   --t-red:     #FF9292;
 }
@@ -63,33 +75,40 @@
   --t-text:    #333333;
   --t-dim:     #555555;
   --t-comment: #555555;
-  --t-green:   #176C2F;
+  --t-accent:   #176C2F;
   --t-blue:    #155CB0;
   --t-orange:  #8A4200;
   --t-red:     #AE2525;
-  --t-keyword: #8A4200;
-  --t-string:  #176C2F;
+ 
+  --t-fx-green:  #176C2F;
+  --t-fx-red:    #AE2525;
+  --t-fx-orange: #8A4200;
+  --t-fx-yellow: #7A5B00;
+  --t-fx-cyan:   #065F55;
+  --t-fx-blue:   #155CB0;
+  --t-fx-purple: #6C37A0;
+  --t-fx-grey:   #555555;
 }
 
 /* ============================================================
    Accent Colors
    ============================================================ */
-.t-root[data-color="blue"]   { --t-green: #58A6FF; --t-string: #58A6FF; }
-.t-root[data-color="purple"] { --t-green: #BD93F9; --t-string: #BD93F9; }
-.t-root[data-color="orange"] { --t-green: #FFA657; --t-string: #FFA657; }
-.t-root[data-color="cyan"]   { --t-green: #56D3C2; --t-string: #56D3C2; }
+.t-root[data-color="blue"]   { --t-accent: #58A6FF; }
+.t-root[data-color="purple"] { --t-accent: #BD93F9; }
+.t-root[data-color="orange"] { --t-accent: #FFA657; }
+.t-root[data-color="cyan"]   { --t-accent: #56D3C2; }
 
-.t-root[data-theme="light"][data-color="blue"] { --t-green: #155CB0; --t-string: #155CB0; }
-.t-root[data-theme="light"][data-color="purple"] { --t-green: #6C37A0; --t-string: #6C37A0; }
-.t-root[data-theme="light"][data-color="orange"] { --t-green: #8A4200; --t-string: #8A4200; }
-.t-root[data-theme="light"][data-color="cyan"] { --t-green: #065F55; --t-string: #065F55; }
+.t-root[data-theme="light"][data-color="blue"] { --t-accent: #155CB0; }
+.t-root[data-theme="light"][data-color="purple"] { --t-accent: #6C37A0; }
+.t-root[data-theme="light"][data-color="orange"] { --t-accent: #8A4200; }
+.t-root[data-theme="light"][data-color="cyan"] { --t-accent: #065F55; }
 
-.t-root[data-theme="nord"][data-color="blue"] { --t-green: #A6D3FF; --t-string: #A6D3FF; }
-.t-root[data-theme="nord"][data-color="purple"] { --t-green: #DFC4FF; --t-string: #DFC4FF; }
-.t-root[data-theme="nord"][data-color="orange"] { --t-green: #FFC58E; --t-string: #FFC58E; }
-.t-root[data-theme="nord"][data-color="cyan"] { --t-green: #79E6D7; --t-string: #79E6D7; }
-.t-root[data-theme="solarized"][data-color="blue"] { --t-green: #82BEFF; --t-string: #82BEFF; }
-.t-root[data-theme="solarized"][data-color="purple"] { --t-green: #CFAAFF; --t-string: #CFAAFF; }
+.t-root[data-theme="nord"][data-color="blue"] { --t-accent: #A6D3FF; }
+.t-root[data-theme="nord"][data-color="purple"] { --t-accent: #DFC4FF; }
+.t-root[data-theme="nord"][data-color="orange"] { --t-accent: #FFC58E; }
+.t-root[data-theme="nord"][data-color="cyan"] { --t-accent: #79E6D7; }
+.t-root[data-theme="solarized"][data-color="blue"] { --t-accent: #82BEFF; }
+.t-root[data-theme="solarized"][data-color="purple"] { --t-accent: #CFAAFF; }
 
 /* ============================================================
    Root Layout
@@ -105,7 +124,12 @@
   background: var(--t-bg);
   color: var(--t-text);
   font-family: var(--t-font);
-  font-size: 17px;
+  --t-fs: calc(17px * var(--t-fs-scale, 1));
+  --t-fs-xs: max(12px, calc(var(--t-fs) * 0.72));
+  --t-fs-sm: max(13px, calc(var(--t-fs) * 0.82));
+  --t-fs-md: calc(var(--t-fs) * 0.92);
+  --t-fs-lg: calc(var(--t-fs) * 1.2);
+  font-size: var(--t-fs);
   line-height: 1.5;
   overflow: hidden;
   cursor: default;
@@ -146,7 +170,7 @@
 .t-dot-green  { background: #28CA41; }
 
 .t-titlebar-title {
-  font-size: 14px;
+  font-size: var(--t-fs-sm);
   color: var(--t-dim);
   letter-spacing: 0.02em;
   flex: 1;
@@ -163,9 +187,10 @@
   border: 1px solid var(--t-border);
   color: var(--t-dim);
   font-family: var(--t-font);
-  font-size: 14px;
+  font-size: var(--t-fs-sm);
   padding: 0 12px;
-  height: 34px;
+  height: 32px;
+  min-height: 32px;
   border-radius: 6px;
   cursor: pointer;
   display: flex;
@@ -179,9 +204,9 @@
 
 .t-settings-btn:hover,
 .t-settings-btn:active {
-  color: var(--t-green);
-  border-color: var(--t-green);
-  background: color-mix(in srgb, var(--t-green) 7%, transparent);
+  color: var(--t-accent);
+  border-color: var(--t-accent);
+  background: color-mix(in srgb, var(--t-accent) 7%, transparent);
 }
 
 /* Settings panel */
@@ -193,7 +218,7 @@
   border: 1px solid var(--t-border);
   border-radius: 8px;
   padding: 14px 16px;
-  z-index: 100;
+  z-index: var(--z-dropdown);
   min-width: 280px;
   max-height: calc(100dvh - 66px);
   overflow-y: auto;
@@ -202,7 +227,7 @@
 }
 
 .t-settings-label {
-  font-size: 12px;
+  font-size: var(--t-fs-xs);
   color: var(--t-dim);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -220,8 +245,9 @@
   border: 1px solid var(--t-border);
   color: var(--t-dim);
   font-family: var(--t-font);
-  font-size: 13px;
-  padding: 6px 14px;
+  font-size: var(--t-fs-sm);
+  padding: 4px 12px;
+  min-height: 34px;
   border-radius: 4px;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
@@ -235,9 +261,9 @@
 }
 
 .t-settings-opt.active {
-  color: var(--t-green);
-  border-color: var(--t-green);
-  background: color-mix(in srgb, var(--t-green) 10%, transparent);
+  color: var(--t-accent);
+  border-color: var(--t-accent);
+  background: color-mix(in srgb, var(--t-accent) 10%, transparent);
 }
 
 .t-settings-section {
@@ -253,7 +279,9 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 16px 20px 8px;
+  position: relative; /* contain the sr-only helpers so they add no scroll space */
+  min-height: 0;
+  padding: 16px max(20px, calc((100% - 1080px) / 2)) 8px;
 }
 
 .t-output::-webkit-scrollbar {
@@ -287,7 +315,7 @@
 }
 
 .t-prompt {
-  color: var(--t-green);
+  color: var(--t-accent);
   white-space: nowrap;
   font-weight: 600;
   user-select: none;
@@ -317,14 +345,14 @@
 
 /* Text color helpers */
 .t-title  { color: var(--t-blue); font-weight: 600; letter-spacing: 0.05em; }
-.t-green  { color: var(--t-green); }
+.t-green  { color: var(--t-accent); }
 .t-blue   { color: var(--t-blue); }
 .t-dim    { color: var(--t-dim); }
 .t-error  { color: var(--t-red); }
 
 /* Syntax highlighting */
-.t-keyword  { color: var(--t-keyword); }
-.t-string   { color: var(--t-string); }
+.t-keyword  { color: var(--t-orange); }
+.t-string   { color: var(--t-accent); }
 .t-comment  { color: var(--t-comment); font-style: italic; }
 .t-number   { color: var(--t-blue); }
 
@@ -341,8 +369,8 @@
   transition: color 0.15s, border-color 0.15s;
 }
 .t-link:hover {
-  color: var(--t-green);
-  border-color: var(--t-green);
+  color: var(--t-accent);
+  border-color: var(--t-accent);
 }
 
 .t-contact-link {
@@ -360,7 +388,7 @@
   padding: 16px 20px;
   background: var(--t-bg-card);
   border: 1px solid var(--t-border);
-  border-left: 3px solid var(--t-green);
+  border-left: 3px solid var(--t-accent);
   border-radius: 6px;
   margin: 4px 0;
   max-width: 1080px;
@@ -371,7 +399,7 @@
   height: 160px;
   object-fit: cover;
   border-radius: 8px;
-  border: 2px solid var(--t-green);
+  border: 2px solid var(--t-accent);
   flex-shrink: 0;
 }
 
@@ -383,25 +411,25 @@
 }
 
 .t-profile-name {
-  font-size: 20px;
+  font-size: var(--t-fs-lg);
   font-weight: 700;
   color: var(--t-text);
   letter-spacing: 0.02em;
 }
 
 .t-profile-role {
-  color: var(--t-green);
-  font-size: 14px;
+  color: var(--t-accent);
+  font-size: var(--t-fs-sm);
 }
 
 .t-profile-edu {
   color: var(--t-dim);
-  font-size: 14px;
+  font-size: var(--t-fs-sm);
 }
 
 .t-profile-tagline {
   color: var(--t-text);
-  font-size: 1rem;
+  font-size: 1em;
   max-width: 700px;
   margin-top: 4px;
 }
@@ -412,8 +440,20 @@
   align-items: center;
   gap: 10px 16px;
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--t-fs-sm);
 }
+
+/* Contact links as a tidy row of chips instead of loose dashed-underline text. */
+.t-profile-links { gap: 8px; margin-top: 10px; }
+.t-profile-links .t-link,
+.p-actions .t-link {
+  padding: 2px 10px;
+  border: 1px solid var(--t-border);
+  border-radius: 4px;
+  line-height: 1.6;
+}
+.t-profile-links .t-link:hover,
+.p-actions .t-link:hover { border-color: var(--t-accent); }
 
 /* ============================================================
    Input Line
@@ -423,6 +463,8 @@
   align-items: center;
   padding: 4px 0 12px;
   gap: 0;
+  min-height: 44px;
+  cursor: text;
 }
 
 .t-input-wrapper .t-prompt {
@@ -442,7 +484,7 @@
   font-family: var(--t-font);
   font-size: inherit;
   line-height: inherit;
-  caret-color: var(--t-green);
+  caret-color: var(--t-accent);
   padding: 0;
   min-width: 8ch;
   -webkit-tap-highlight-color: transparent;
@@ -453,18 +495,40 @@
    ============================================================ */
 .t-quick-cmds {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 10px 16px;
-  overflow-x: auto;
+  padding: 8px max(16px, calc((100% - 1080px) / 2));
   background: var(--t-bg-bar);
   border-bottom: 1px solid var(--t-border);
   flex-shrink: 0;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
-.t-quick-cmds::-webkit-scrollbar {
-  display: none;
+
+.t-secondary-commands {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.t-secondary-commands {
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px;
+  margin: -4px;
+}
+
+.t-secondary-commands::-webkit-scrollbar { display: none; }
+
+/* Edge fade tells touch users the command row scrolls (data-fade set by JS). */
+.t-secondary-commands[data-fade="end"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+.t-secondary-commands[data-fade="start"] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+}
+.t-secondary-commands[data-fade="both"] {
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
 }
 
 .t-quick-btn {
@@ -472,9 +536,9 @@
   border: 1px solid var(--t-border);
   color: var(--t-dim);
   font-family: var(--t-font);
-  font-size: 14px;
-  padding: 8px 16px;
-  min-height: 40px;
+  font-size: var(--t-fs-sm);
+  padding: 4px 12px;
+  min-height: 34px;
   border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
@@ -486,28 +550,22 @@
 }
 
 .t-quick-btn:hover,
-.t-quick-btn:active,
-.t-icp-trigger:focus-visible {
-  color: var(--t-green);
-  border-color: var(--t-green);
-  background: color-mix(in srgb, var(--t-green) 7%, transparent);
+.t-quick-btn:active {
+  color: var(--t-accent);
+  border-color: var(--t-accent);
+  background: color-mix(in srgb, var(--t-accent) 7%, transparent);
 }
+
 
 .t-icp-trigger {
   margin-left: auto;
   gap: 8px;
 }
-
 .t-icp-logo {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
   flex-shrink: 0;
-}
-
-.t-icp-trigger:focus-visible {
-  outline: 1px solid var(--t-green);
-  outline-offset: 4px;
 }
 
 /* ============================================================
@@ -516,7 +574,7 @@
 .t-icp-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--z-modal);
   display: grid;
   place-items: center;
   padding: 24px;
@@ -537,7 +595,7 @@
   overscroll-behavior: contain;
   color: var(--t-text);
   background: var(--t-bg-card);
-  border: 1px solid color-mix(in srgb, var(--t-green) 55%, var(--t-border));
+  border: 1px solid color-mix(in srgb, var(--t-accent) 55%, var(--t-border));
   border-radius: 12px;
   box-shadow: 0 24px 70px rgb(0 0 0 / 55%);
   cursor: default;
@@ -555,7 +613,7 @@
   padding: 0;
   color: var(--t-dim);
   font-family: var(--t-font);
-  font-size: 22px;
+  font-size: var(--t-fs-lg);
   line-height: 1;
   background: transparent;
   border: 1px solid var(--t-border);
@@ -564,14 +622,14 @@
 }
 
 .t-icp-close:hover {
-  color: var(--t-green);
-  border-color: var(--t-green);
+  color: var(--t-accent);
+  border-color: var(--t-accent);
 }
 
 .t-icp-close:focus-visible {
-  color: var(--t-green);
-  border-color: var(--t-green);
-  outline: 2px solid var(--t-green);
+  color: var(--t-accent);
+  border-color: var(--t-accent);
+  outline: 2px solid var(--t-accent);
   outline-offset: 2px;
 }
 
@@ -601,8 +659,8 @@
 
 .t-icp-eyebrow {
   margin-bottom: 4px;
-  color: var(--t-green);
-  font-size: 11px;
+  color: var(--t-accent);
+  font-size: var(--t-fs-xs);
   letter-spacing: 0.16em;
 }
 
@@ -610,7 +668,7 @@
   margin: 0;
   color: var(--t-text);
   font-family: var(--t-font);
-  font-size: 21px;
+  font-size: var(--t-fs-lg);
   line-height: 1.3;
 }
 
@@ -634,7 +692,7 @@
 
 .t-icp-detail-row dt {
   color: var(--t-dim);
-  font-size: 11px;
+  font-size: var(--t-fs-xs);
   line-height: 1.4;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -644,14 +702,14 @@
   min-width: 0;
   margin: 0;
   color: var(--t-text);
-  font-size: 14px;
+  font-size: var(--t-fs-sm);
   line-height: 1.55;
   overflow-wrap: break-word;
 }
 
 .t-icp-detail-row .t-icp-record {
-  color: var(--t-green);
-  font-size: 15px;
+  color: var(--t-accent);
+  font-size: var(--t-fs-md);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -660,7 +718,7 @@
 .t-icp-record-link:visited {
   color: inherit;
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, var(--t-green) 55%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--t-accent) 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: color 0.15s, text-decoration-color 0.15s;
@@ -673,7 +731,7 @@
 
 .t-icp-record-link:focus-visible {
   border-radius: 2px;
-  outline: 2px solid var(--t-green);
+  outline: 2px solid var(--t-accent);
   outline-offset: 3px;
 }
 
@@ -693,7 +751,7 @@
 .t-bomb-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: var(--z-overlay);
   overflow: hidden;
   pointer-events: none;
   animation: t-bomb-bg 3.5s linear forwards;
@@ -723,7 +781,7 @@
 }
 
 .t-bomb-title {
-  font-size: clamp(2rem, 7vw, 4rem);
+  font-size: clamp(2em, 7vw, 4em);
   font-weight: 800;
   line-height: 1.1;
   color: #FFFFFF;
@@ -733,168 +791,14 @@
 }
 
 .t-bomb-sub {
-  font-size: clamp(1rem, 3vw, 1.6rem);
+  font-size: clamp(1em, 3vw, 1.6em);
   color: #FFCCCC;
   margin-top: 10px;
 }
 
 /* ============================================================
-   Responsive — Tablet (≤ 768px)
+   Accessibility & base refinements
    ============================================================ */
-@media (max-width: 768px) {
-  .t-root {
-    font-size: 15px;
-  }
-
-  .t-output {
-    padding: 12px 14px 8px;
-  }
-
-  .t-profile-card {
-    max-width: 100%;
-    padding: 14px 16px;
-    gap: 14px;
-  }
-
-  .t-profile-img {
-    width: 130px;
-    height: 130px;
-  }
-
-  .t-profile-name {
-    font-size: 18px;
-  }
-}
-
-/* ============================================================
-   Responsive — Mobile (≤ 480px)
-   ============================================================ */
-@media (max-width: 480px) {
-  .t-root {
-    font-size: 14px;
-  }
-
-  .t-titlebar {
-    height: 50px;
-    padding: 0 12px;
-  }
-
-  .t-titlebar-title {
-    font-size: 14px;
-  }
-
-  .t-output {
-    padding: 10px 12px 8px;
-  }
-
-  .t-profile-card {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 16px 14px;
-    gap: 12px;
-  }
-
-  .t-profile-img {
-    width: 110px;
-    height: 110px;
-  }
-
-  .t-profile-name {
-    font-size: 17px;
-  }
-
-  .t-profile-links {
-    align-items: center;
-  }
-
-  .t-quick-cmds {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .t-quick-btn {
-    font-size: 14px;
-    padding: 10px 16px;
-    min-height: 44px;
-  }
-
-  .t-input {
-    /* Prevent iOS Safari from zooming the page when the prompt receives focus. */
-    font-size: max(16px, 1em);
-  }
-
-  .t-settings-btn {
-    height: 40px;
-    padding: 0 12px;
-    font-size: 14px;
-  }
-
-  .t-settings-panel {
-    position: fixed;
-    top: 56px;
-    left: 8px;
-    right: 8px;
-    width: auto;
-    min-width: 0;
-    max-height: calc(100dvh - 64px);
-  }
-
-  .t-icp-overlay {
-    padding: 12px;
-  }
-
-  .t-icp-dialog {
-    max-height: calc(100dvh - 24px);
-    padding: 22px 16px 18px;
-  }
-
-  .t-icp-detail-row {
-    gap: 6px;
-    padding: 12px 14px;
-  }
-
-  .t-icp-dialog-header {
-    gap: 12px;
-  }
-
-  .t-icp-dialog-logo-wrap {
-    width: 44px;
-    height: 44px;
-  }
-
-  .t-icp-dialog-logo {
-    width: 30px;
-    height: 30px;
-  }
-
-  .t-icp-dialog h2 {
-    font-size: 18px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .t-icp-overlay,
-  .t-icp-dialog {
-    animation: none;
-  }
-}
-
-/* ============================================================
-   Responsive — Small phones (≤ 360px)
-   ============================================================ */
-@media (max-width: 360px) {
-  .t-root {
-    font-size: 13px;
-  }
-
-  .t-profile-img {
-    width: 90px;
-    height: 90px;
-  }
-}
-
-/* Readable navigation and keyboard access across every theme. */
 .t-root :is(a, button, input, summary):focus-visible {
   outline: 2px solid var(--t-blue);
   outline-offset: 4px;
@@ -914,34 +818,73 @@
   position: absolute;
   top: -100px;
   left: 16px;
-  z-index: 1200;
+  z-index: var(--z-skip);
   padding: 12px 16px;
   background: var(--t-bg);
   color: var(--t-blue);
 }
 .t-skip-link:focus { top: 8px; }
-.t-input-help { color: var(--t-dim); font-size: .875rem; margin: 8px 0 18px; }
-.t-input-wrapper { min-height: 44px; cursor: text; }
-.t-output { min-height: 0; }
-.t-quick-cmds { flex-wrap: wrap; overflow: visible; }
-.t-primary-commands, .t-secondary-commands { display: flex; gap: 8px; min-width: 0; }
-.t-primary-commands { flex-shrink: 0; }
-.t-secondary-commands { flex: 1; overflow-x: auto; scrollbar-width: thin; padding: 4px; margin: -4px; }
-.t-secondary-commands::-webkit-scrollbar { height: 5px; }
-.t-secondary-commands::-webkit-scrollbar-thumb { background: var(--t-dim); }
-.t-primary-command { color: var(--t-green); border-color: var(--t-green); }
-.t-quick-btn, .t-settings-opt, .t-settings-btn { min-height: 44px; }
-.t-profile-edu { font-size: .875rem; }
+/* The prompt line shows focus with its caret, not a box. */
+.t-root .t-input:focus-visible { outline: none; }
+.t-input-help { color: var(--t-dim); font-size: var(--t-fs-sm); margin: 8px 0 4px; }
+.t-profile-edu { font-size: var(--t-fs-sm); }
+
+/* Touch: full-size controls and larger inline-link hit areas. */
+@media (pointer: coarse) {
+  .t-quick-btn, .t-settings-opt { min-height: 44px; padding: 8px 16px; }
+  .t-settings-btn { height: 40px; min-height: 44px; }
+  .t-link, .t-line a { position: relative; }
+  .t-link::after, .t-line a::after { content: ''; position: absolute; inset: -12px -4px; }
+}
+
+/* ============================================================
+   Responsive (one block per breakpoint: 768 / 480 / 360)
+   ============================================================ */
 @media (max-width: 768px) {
+  .t-root { --t-fs: calc(15px * var(--t-fs-scale, 1)); }
+  .t-output { padding: 12px 14px 8px; }
   .t-quick-cmds { flex-direction: column; }
-  .t-primary-commands { width: 100%; }
-  .t-primary-command { flex: 1; justify-content: center; padding-inline: 8px; }
   .t-secondary-commands { flex: none; width: 100%; }
+  .t-profile-card { max-width: 100%; padding: 14px 16px; gap: 14px; }
   .t-profile-img { width: 100px; height: 100px; }
 }
+
 @media (max-width: 480px) {
-  .t-profile-links { justify-content: center; }
+  .t-root { --t-fs: calc(14px * var(--t-fs-scale, 1)); }
+  .t-titlebar { height: 50px; padding: 0 12px; }
+  .t-output { padding: 10px 12px 8px; }
+  .t-profile-card { flex-direction: column; align-items: center; text-align: center; padding: 16px 14px; gap: 12px; }
+  .t-profile-links { align-items: center; justify-content: center; }
+  .t-quick-cmds { padding: 10px 12px; gap: 8px; }
+  .t-quick-btn { padding: 10px 16px; }
+  /* Prevent iOS Safari from zooming the page when the prompt receives focus. */
+  .t-input { font-size: max(16px, 1em); }
+  .t-settings-btn { height: 40px; padding: 0 12px; }
+  .t-settings-panel { position: fixed; top: 56px; left: 8px; right: 8px; width: auto; min-width: 0; max-height: calc(100dvh - 64px); }
+  .t-icp-overlay { padding: 12px; }
+  .t-icp-dialog { max-height: calc(100dvh - 24px); padding: 22px 16px 18px; }
+  .t-icp-detail-row { gap: 6px; padding: 12px 14px; }
+  .t-icp-dialog-header { gap: 12px; }
+  .t-icp-dialog-logo-wrap { width: 44px; height: 44px; }
+  .t-icp-dialog-logo { width: 30px; height: 30px; }
+  .t-icp-dialog h2 { font-size: calc(var(--t-fs) * 1.15); }
 }
+
+@media (max-width: 360px) {
+  .t-root { --t-fs: calc(13px * var(--t-fs-scale, 1)); }
+  .t-profile-img { width: 90px; height: 90px; }
+}
+
+/* Short landscape viewports: keep the chrome from eating the screen. */
+@media (max-height: 500px) {
+  .t-titlebar { height: 40px; }
+  .t-quick-cmds { flex-direction: row; flex-wrap: nowrap; padding: 6px 12px; gap: 8px; }
+  .t-secondary-commands { flex: 1; width: auto; }
+  .t-quick-btn, .t-settings-opt, .t-settings-btn { min-height: 36px; padding-block: 4px; }
+  .t-settings-btn { height: 32px; }
+  .t-input-help { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .t-root *, .t-root *::before, .t-root *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

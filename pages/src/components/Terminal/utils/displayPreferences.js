@@ -5,6 +5,15 @@ export const FONT_SIZES = {
   xlarge: '1.4375rem',
 };
 
+// Multipliers against each breakpoint's base font size (medium = 1). Applied via
+// the --t-fs-scale CSS variable so responsive base sizes still take effect.
+export const FONT_SCALES = {
+  small:  0.875 / 1.0625,
+  medium: 1,
+  large:  1.25 / 1.0625,
+  xlarge: 1.4375 / 1.0625,
+};
+
 export const THEMES = [
   { key: 'default',   label: 'default'   },
   { key: 'dracula',   label: 'dracula'   },

@@ -137,8 +137,10 @@ describe('fun commands', () => {
   });
   test('figlet HX produces the font height (5 glyph rows)', () => {
     const r = run('figlet HX');
-    // [blank, 5 rows, blank]
-    expect(r.output.length).toBe(7);
+    // [blank, one role=img block holding 5 aria-hidden rows, blank]
+    expect(r.output.length).toBe(3);
+    expect(r.output[1].content).toContain('role="img"');
+    expect((r.output[1].content.match(/aria-hidden="true"/g) || []).length).toBe(5);
   });
   test('fortune returns a single adage line', () => {
     const r = run('fortune');
@@ -194,14 +196,17 @@ describe('content commands', () => {
     expect(r.output.length).toBe(3);
     expect(texts(r)).toContain('Python');
   });
-  test('cv downloads the current stable resume filename', () => {
+  test('cv opens the resume PDF in a new tab with an explicit download link', () => {
     const r = run('cv');
+    expect(r.openUrl).toContain('/resume/Hongzhe_CV.pdf');
+    expect(r.downloadUrl).toBeUndefined();
+    expect(r.output.some((i) => i.type === 'link' && i.download === 'Hongzhe_CV.pdf')).toBe(true);
+  });
+  test('hidden download command downloads the current stable resume filename', () => {
+    const r = run('download resume');
     expect(r.downloadUrl).toContain('/resume/Hongzhe_CV.pdf');
     expect(r.downloadFilename).toBe('Hongzhe_CV.pdf');
-  });
-  test('hidden download command accepts explicit resume targets', () => {
-    expect(run('download resume')).toEqual(run('cv'));
-    expect(run('download resume.pdf')).toEqual(run('cv'));
+    expect(run('download resume.pdf')).toEqual(r);
     expect(texts(run('download'))).toContain('Usage: download');
   });
 });

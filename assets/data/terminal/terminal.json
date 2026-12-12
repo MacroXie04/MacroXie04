@@ -1,6 +1,6 @@
 {
   "hostname": "visitor@hongzhe:~$",
-  "welcomeMessage": "Explore the projects above, or type a command below. Use Ctrl+Space for completion.",
+  "welcomeMessage": "Explore the projects above, or type help to see every command.",
   "quickCommands": [
     "projects",
     "resume",

@@ -198,11 +198,11 @@ describe('Terminal UI integration', () => {
 
   test('shortcut actions preserve button focus and announce new output', () => {
     render(<Terminal />);
-    const button = screen.getByRole('button', { name: 'contact', exact: true });
+    const button = screen.getByRole('button', { name: 'about', exact: true });
     button.focus();
     fireEvent.click(button);
     expect(button).toHaveFocus();
-    expect(screen.getByRole('status')).toHaveTextContent('Contact Information');
+    expect(screen.getByRole('status')).toHaveTextContent(/Hongzhe/);
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Hongzhe Xie');
   });
@@ -225,11 +225,13 @@ describe('Terminal UI integration', () => {
     expect(settings).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('portfolio links are available on first load and skip link focuses content', () => {
+  test('contact links are available on first load, projects via the typed command, and skip link focuses content', () => {
     render(<Terminal />);
-    expect(screen.getByRole('link', { name: 'Explore TokenRouter' })).toHaveAttribute('href', '/#/projects/tokenrouter');
-    expect(screen.getByRole('link', { name: 'Explore MobileID' })).toHaveAttribute('href', '/#/projects/mobileid');
-    expect(screen.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', 'https://www.linkedin.com/in/hongzhexie/');
+    expect(screen.queryByRole('link', { name: /Read TokenRouter case study/ })).not.toBeInTheDocument();
+    type(screen.getByRole('textbox', { name: 'Terminal input' }), 'projects');
+    expect(screen.getByRole('link', { name: /Read TokenRouter case study/ })).toHaveAttribute('href', '/#/projects/tokenrouter');
+    expect(screen.getByRole('link', { name: /Read MobileID case study/ })).toHaveAttribute('href', '/#/projects/mobileid');
+    expect(screen.getByRole('link', { name: /^LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/in/hongzhexie/');
     fireEvent.click(screen.getByRole('link', { name: 'Skip to portfolio' }));
     expect(screen.getByRole('main')).toHaveFocus();
   });

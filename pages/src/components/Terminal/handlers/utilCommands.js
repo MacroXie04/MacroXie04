@@ -1,6 +1,8 @@
 import { txt, html, escapeHtml } from './shared';
 import { pdfBinaryError } from './fsCommands';
 import { HOME, resolvePath, getNode, isDir } from '../data/filesystem';
+import { PROFILE } from '../data/profile';
+import { EXPERIENCE_ITEMS } from '../data/experienceData';
 
 const PDF_PATH = 'resume/Hongzhe_CV.pdf';
 const PDF_DOWNLOAD_FILENAME = 'Hongzhe_CV.pdf';
@@ -13,6 +15,28 @@ export function cmdPrint() {
   return {
     openUrl: getPdfUrl(),
     output: [txt(''), txt('Opening resume PDF for printing...', 't-green'), txt('')],
+  };
+}
+
+// `resume` / `cv`: open the PDF in a new tab, with an inline summary and an
+// explicit download link so nothing is saved to disk unexpectedly.
+export function cmdResume() {
+  const url = getPdfUrl();
+  const latest = EXPERIENCE_ITEMS[0];
+  return {
+    openUrl: url,
+    output: [
+      txt(''),
+      txt('Resume — Hongzhe Xie', 't-title'),
+      txt(`  ${PROFILE.role}`, 't-green'),
+      txt(`  ${PROFILE.education}`, 't-dim'),
+      ...(latest ? [txt(`  Latest: ${latest.title} @ ${latest.org}`, 't-dim')] : []),
+      txt(''),
+      txt('  Opening the PDF in a new tab…', 't-dim'),
+      { type: 'link', text: '  Open PDF', href: url },
+      { type: 'link', text: `  Download ${PDF_DOWNLOAD_FILENAME}`, href: url, download: PDF_DOWNLOAD_FILENAME },
+      txt(''),
+    ],
   };
 }
 
@@ -249,7 +273,7 @@ export function cmdCal() {
     if (row.some((c) => parseInt(c, 10) === today)) {
       out.push(html(row
         .map((c) => (parseInt(c, 10) === today
-          ? `<span style="color:#39D353;font-weight:700">${escapeHtml(c)}</span>`
+          ? `<span style="color:var(--t-fx-green);font-weight:700">${escapeHtml(c)}</span>`
           : escapeHtml(c)))
         .join(' ')));
     } else {

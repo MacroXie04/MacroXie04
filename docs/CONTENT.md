@@ -8,4 +8,4 @@ Project `caseStudy` records contain the problem, engineering decision, walkthrou
 
 The PDF and LaTeX source remain in `assets/resume`. After updating the CV, update the shared website facts above. Regenerate the PDF and refresh `resumePdf` checksums in `assets/data/terminal/filesystem.json`; `npm run verify:resume` checks that the two assets match their metadata. Content synchronization preserves this metadata.
 
-Project detail links use the existing hash router: `/#/projects/tokenrouter` and `/#/projects/mobileid`. The HTML fallback exposes project details and evidence without requiring JavaScript. The site-wide social preview is `assets/og.png`, referenced by the Open Graph and X card metadata in `pages/index.html`.
+Project detail links use the existing hash router: `/#/projects/tokenrouter` and `/#/projects/mobileid`. The HTML fallback exposes project details and evidence without requiring JavaScript. The site-wide social preview is `assets/og.jpg`, referenced by the Open Graph and X card metadata in `pages/index.html`.

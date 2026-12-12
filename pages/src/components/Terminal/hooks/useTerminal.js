@@ -3,8 +3,12 @@ import { processCommand, getWelcomeOutput, getCompletions } from '../commands';
 import { getPdfUrl } from '../handlers/utilCommands';
 import { HOME, getNode } from '../data/filesystem';
 
+import { summarizeOutput } from '../utils/announce';
 import { readDisplayPreferences, readPreference, savePreference } from '../utils/displayPreferences';
-export { FONT_SIZES, THEMES, COLORS } from '../utils/displayPreferences';
+export { FONT_SIZES, FONT_SCALES, THEMES, COLORS } from '../utils/displayPreferences';
+
+// Quick-bar commands that do something besides print (open/download/clear/navigate).
+const SIDE_EFFECT_COMMANDS = new Set(['resume', 'cv', 'clear', 'github']);
 
 export default function useTerminal() {
   const [history, setHistory] = useState([]);
@@ -136,7 +140,7 @@ export default function useTerminal() {
     if (!trimmed) return;
 
     const result = processCommand(trimmed, { fontSize, theme, accentColor, cwd }, cmdHistory);
-    const summary = result?.output?.filter(item => item.text?.trim()).map(item => item.text.trim()).join(' ').slice(0, 280);
+    const summary = summarizeOutput(result?.output);
     setAnnouncement(`Result ${cmdHistory.length + 1}. ${summary || `${trimmed}: completed.`}`);
 
     if (result?.quit) {
@@ -244,9 +248,16 @@ export default function useTerminal() {
 
   const handleQuickCmd = useCallback((cmd) => {
     setTabHint(null);
-    runCommand(cmd);
     setInputValue('');
-  }, [runCommand]);
+    // Repeated clicks on a pure-output button jump to the existing result
+    // instead of stacking duplicates. Side-effecting commands always run.
+    const last = history[history.length - 1];
+    if (last?.cmd === cmd && !SIDE_EFFECT_COMMANDS.has(cmd)) {
+      latestEntryRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    runCommand(cmd);
+  }, [runCommand, history]);
 
   return {
     history, inputValue, handleInputChange,

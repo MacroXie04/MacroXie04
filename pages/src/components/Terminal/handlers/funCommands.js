@@ -1,4 +1,4 @@
-import { txt, html, escapeHtml } from './shared';
+import { txt, html, art, escapeHtml } from './shared';
 import { PROFILE } from '../data/profile';
 import { SKILL_GROUPS } from '../data/skillsData';
 import { EXPERIENCE_ITEMS } from '../data/experienceData';
@@ -10,8 +10,8 @@ const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefin
 
 // Fixed colors (inline) — class t-green is remapped by the accent theme, so any
 // command whose color is semantically meaningful sets it inline instead.
-const GREEN = 'color:#39D353';
-const RAINBOW = ['#FF6B6B', '#FFA657', '#F9E2AF', '#39D353', '#56D3C2', '#58A6FF', '#BD93F9'];
+const GREEN = 'color:var(--t-fx-green)';
+const RAINBOW = ['var(--t-fx-red)', 'var(--t-fx-orange)', 'var(--t-fx-yellow)', 'var(--t-fx-green)', 'var(--t-fx-cyan)', 'var(--t-fx-blue)', 'var(--t-fx-purple)'];
 
 function rainbow(str, offset = 0) {
   let out = '';
@@ -54,7 +54,7 @@ export function cmdNeofetch() {
   const lines = Math.max(logo.length, info.length);
   const rows = [txt('')];
   for (let i = 0; i < lines; i++) {
-    const left = `<span style="${GREEN}">${escapeHtml((logo[i] || '').padEnd(logoW))}</span>`;
+    const left = `<span aria-hidden="true" style="${GREEN}">${escapeHtml((logo[i] || '').padEnd(logoW))}</span>`;
     let right = '';
     if (info[i]) {
       const [label, val] = info[i];
@@ -64,7 +64,7 @@ export function cmdNeofetch() {
     }
     rows.push(html(`${left}   ${right}`));
   }
-  const swatch = RAINBOW.concat('#888888')
+  const swatch = RAINBOW.concat('var(--t-fx-grey)')
     .map((c) => `<span style="background:${c};color:${c}">███</span>`)
     .join('');
   rows.push(html(`<span style="${GREEN}">${escapeHtml(''.padEnd(logoW))}</span>   ${swatch}`));
@@ -108,14 +108,10 @@ export function cmdCowsay(args = [], name = 'cowsay') {
 export function cmdFiglet(args = [], name = 'figlet') {
   const text = args && args.length ? args.join(' ') : fun.figlet.defaultText;
   const rows = renderFiglet(text);
-  const out = [txt('')];
-  rows.forEach((r, i) => {
-    out.push(html(name === 'toilet'
-      ? rainbow(r, i)
-      : `<span style="${GREEN}">${escapeHtml(r)}</span>`));
-  });
-  out.push(txt(''));
-  return { output: out };
+  const rowsHtml = rows.map((r, i) => (name === 'toilet'
+    ? rainbow(r, i)
+    : `<span style="${GREEN}">${escapeHtml(r)}</span>`));
+  return { output: [txt(''), art(rowsHtml, `${name}: ${text}`), txt('')] };
 }
 
 // lolcat / rainbow — rainbow-gradient text.
@@ -172,7 +168,7 @@ export function cmdMatrix() {
     for (let c = 0; c < cols; c++) {
       const ch = Math.random() < 0.5 ? '0' : '1';
       const op = (Math.random() * 0.7 + 0.3).toFixed(2);
-      row += `<span style="color:#39D353;opacity:${op}">${ch}</span>`;
+      row += `<span style="color:var(--t-fx-green);opacity:${op}">${ch}</span>`;
     }
     out.push(html(row));
   }
@@ -209,9 +205,9 @@ export function cmdHtop() {
     return `<span style="color:${color}">${'|'.repeat(n)}</span>${'.'.repeat(10 - n)} ${pct}%`;
   };
   const out = [txt('')];
-  out.push(html(`CPU [${bar(fun.htop.bars.cpu, '#39D353')}]`));
-  out.push(html(`Mem [${bar(fun.htop.bars.mem, '#FFA657')}]`));
-  out.push(html(`Swp [${bar(fun.htop.bars.swp, '#58A6FF')}]`));
+  out.push(html(`CPU [${bar(fun.htop.bars.cpu, 'var(--t-fx-green)')}]`));
+  out.push(html(`Mem [${bar(fun.htop.bars.mem, 'var(--t-fx-orange)')}]`));
+  out.push(html(`Swp [${bar(fun.htop.bars.swp, 'var(--t-fx-blue)')}]`));
   out.push(txt(''));
   out.push(txt(fun.htop.header, 't-blue'));
   fun.htop.processes.forEach((p) => out.push(txt(`${p[0].padStart(5)} ${p[1].padEnd(9)} ${p[2].padStart(5)} ${p[3].padStart(5)}  ${p[4]}`, 't-dim')));
@@ -273,16 +269,16 @@ export function cmdTelnet(args = []) {
 // aafire / fire — a static ASCII flame.
 export function cmdAafire() {
   const flame = [
-    ['        (', '#FF6B6B'],
-    ['       ) \\', '#FF6B6B'],
-    ['      /   )', '#FFA657'],
-    ['     ( /\\  )', '#FFA657'],
-    ['     )(  )(', '#F9E2AF'],
-    ['    (/ \\)(/ \\)', '#F9E2AF'],
-    ['   jgs^^^^^^^^', '#888888'],
+    ['        (', 'var(--t-fx-red)'],
+    ['       ) \\', 'var(--t-fx-red)'],
+    ['      /   )', 'var(--t-fx-orange)'],
+    ['     ( /\\  )', 'var(--t-fx-orange)'],
+    ['     )(  )(', 'var(--t-fx-yellow)'],
+    ['    (/ \\)(/ \\)', 'var(--t-fx-yellow)'],
+    ['   jgs^^^^^^^^', 'var(--t-fx-grey)'],
   ];
   return {
-    output: [txt(''), ...flame.map(([l, c]) => html(`<span style="color:${c}">${escapeHtml(l)}</span>`)),
+    output: [txt(''), art(flame.map(([l, c]) => `<span style="color:${c}">${escapeHtml(l)}</span>`), 'ASCII flame'),
       txt(''), txt(fun.aafire.caption, 't-dim'), txt('')],
   };
 }

@@ -155,11 +155,18 @@ export function cmdProjects(args = []) {
     return { output: out };
   }
 
+  // Plain terminal-style listing; descriptions wrap at ~90 columns for a readable measure.
+  const wrap = (text, width = 90) => text.split(' ').reduce((lines, word) => {
+    const last = lines[lines.length - 1];
+    if (last && last.length + word.length + 1 <= width) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+    return lines;
+  }, []);
   const out = [txt(''), txt(ui.headings.projects, 't-title'), txt('')];
   PROJECTS.forEach((p) => {
     out.push(txt(`  ${p.name}  (${p.slug})`, 't-green'));
     out.push(txt(`    ${p.date} · ${p.tech.join(' · ')}`, 't-blue'));
-    out.push(txt(`    ${p.desc}`, 't-dim'));
+    wrap(p.desc).forEach((line) => out.push(txt(`    ${line}`, 't-dim')));
     out.push({ type: 'link', text: `    Read ${p.name} case study`, href: `/#/projects/${p.slug}` });
     if (p.repo) out.push({ type: 'link', text: `    ${p.repo}`, href: p.repo });
     out.push(txt(''));

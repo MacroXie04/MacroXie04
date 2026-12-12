@@ -162,8 +162,9 @@ describe('content commands', () => {
     }));
   });
   test('projects lists all with slugs', () => {
-    // Renders the same card component as the landing page.
-    expect(run('projects').output.some((i) => i.type === 'projects')).toBe(true);
+    const body = texts(run('projects'));
+    expect(body).toContain('MobileID');
+    expect(body).toContain('(tokenrouter)');
   });
   test('projects <slug> shows detail with a clickable repo link', () => {
     const r = run('projects mobileid');

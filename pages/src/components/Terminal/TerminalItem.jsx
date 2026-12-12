@@ -56,8 +56,11 @@ export default function TerminalItem({ item, idx }) {
 
   if (item.type === 'link') {
     const isExternal = item.href.startsWith('http');
+    // Keep indentation outside the anchor so the underline only spans the visible text.
+    const [, indent, label] = item.text.match(/^(\s*)([\s\S]*)$/);
     return (
       <div key={idx} className="t-line">
+        {indent}
         <a
           href={item.href}
           target={isExternal ? '_blank' : undefined}
@@ -66,7 +69,7 @@ export default function TerminalItem({ item, idx }) {
           className={`t-link ${item.cls || ''}`}
           onClick={e => e.stopPropagation()}
         >
-          {item.text}
+          {label}
           {isExternal && <span className="t-sr-only"> (opens in new tab)</span>}
         </a>
       </div>

@@ -9,8 +9,8 @@ import miitLogo from '@assets/images/miit-logo.png';
 import './Terminal.css';
 
 const PROMPT_HOST = terminal.hostname.split(':')[0];
-const PRIMARY_COMMANDS = ['projects', 'resume', 'contact'];
-const CTA_COMMAND = 'resume';
+// These stay available as typed commands but have no always-visible button.
+const HIDDEN_QUICK_COMMANDS = ['projects', 'resume', 'contact'];
 
 const supportsTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
@@ -283,13 +283,8 @@ export default function Terminal() {
 
       {/* Quick Command Buttons */}
       <nav className="t-quick-cmds" aria-label="Portfolio commands" onClick={e => e.stopPropagation()}>
-        <div className="t-primary-commands">
-          {PRIMARY_COMMANDS.map(cmd => (
-            <button key={cmd} className={`t-quick-btn t-primary-command${cmd === CTA_COMMAND ? ' t-cta' : ''}`} onClick={() => handleQuickCmd(cmd)} type="button">{cmd}</button>
-          ))}
-        </div>
         <div className="t-secondary-commands" ref={secondaryRef}>
-          {QUICK_COMMANDS.filter(cmd => !PRIMARY_COMMANDS.includes(cmd)).map(cmd => (
+          {QUICK_COMMANDS.filter(cmd => !HIDDEN_QUICK_COMMANDS.includes(cmd)).map(cmd => (
             <button
               key={cmd}
               className="t-quick-btn"
@@ -364,15 +359,6 @@ export default function Terminal() {
             : 'Type a command and press Enter. ↑/↓ browse history; Ctrl+Space completes.'}
         </p>
         {tabHint && <div className="t-line t-dim">{tabHint}</div>}
-        <footer className="t-footer">
-          <button
-            className="t-footer-btn t-footer-end"
-            type="button"
-            onClick={() => document.getElementById('terminal-content')?.scrollTo({ top: 0, behavior: 'smooth' })}
-          >
-            ↑ Back to top
-          </button>
-        </footer>
 
         <div ref={bottomRef} />
       </main>

@@ -279,6 +279,7 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  position: relative; /* contain the sr-only helpers so they add no scroll space */
   min-height: 0;
   padding: 16px max(20px, calc((100% - 1080px) / 2)) 8px;
 }
@@ -502,14 +503,12 @@
   flex-shrink: 0;
 }
 
-.t-primary-commands,
+
 .t-secondary-commands {
   display: flex;
   gap: 8px;
   min-width: 0;
 }
-
-.t-primary-commands { flex-shrink: 0; }
 
 .t-secondary-commands {
   flex: 1;
@@ -557,44 +556,7 @@
   background: color-mix(in srgb, var(--t-accent) 7%, transparent);
 }
 
-/* Single filled primary action. */
-.t-cta {
-  background: var(--t-accent);
-  border-color: var(--t-accent);
-  color: var(--t-bg);
-  font-weight: 600;
-}
-.t-cta:hover,
-.t-cta:active {
-  background: color-mix(in srgb, var(--t-accent) 85%, var(--t-text));
-  color: var(--t-bg);
-}
 
-/* Footer: compliance link + back to top, deliberately low-key. */
-.t-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  margin: 0 0 18px;
-  font-size: var(--t-fs-sm);
-}
-.t-footer-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 4px;
-  background: none;
-  border: 0;
-  color: var(--t-dim);
-  font: inherit;
-  cursor: pointer;
-  text-decoration: underline dotted;
-  text-underline-offset: 4px;
-}
-.t-footer-btn:hover { color: var(--t-accent); }
-.t-footer-end { margin-left: auto; }
 .t-icp-trigger {
   margin-left: auto;
   gap: 8px;
@@ -862,13 +824,10 @@
   color: var(--t-blue);
 }
 .t-skip-link:focus { top: 8px; }
-/* The prompt line shows focus with its caret plus a subtle underline, not a box. */
+/* The prompt line shows focus with its caret, not a box. */
 .t-root .t-input:focus-visible { outline: none; }
-.t-input-wrapper { border-bottom: 1px solid transparent; transition: border-color 0.15s; }
-.t-input-wrapper:focus-within { border-bottom-color: color-mix(in srgb, var(--t-accent) 45%, transparent); }
 .t-input-help { color: var(--t-dim); font-size: var(--t-fs-sm); margin: 8px 0 4px; }
 .t-profile-edu { font-size: var(--t-fs-sm); }
-.t-primary-command:not(.t-cta) { color: var(--t-accent); border-color: var(--t-accent); }
 
 /* Touch: full-size controls and larger inline-link hit areas. */
 @media (pointer: coarse) {
@@ -885,8 +844,6 @@
   .t-root { --t-fs: calc(15px * var(--t-fs-scale, 1)); }
   .t-output { padding: 12px 14px 8px; }
   .t-quick-cmds { flex-direction: column; }
-  .t-primary-commands { width: 100%; }
-  .t-primary-command { flex: 1; justify-content: center; padding-inline: 8px; }
   .t-secondary-commands { flex: none; width: 100%; }
   .t-profile-card { max-width: 100%; padding: 14px 16px; gap: 14px; }
   .t-profile-img { width: 100px; height: 100px; }
@@ -922,8 +879,6 @@
 @media (max-height: 500px) {
   .t-titlebar { height: 40px; }
   .t-quick-cmds { flex-direction: row; flex-wrap: nowrap; padding: 6px 12px; gap: 8px; }
-  .t-primary-commands { width: auto; }
-  .t-primary-command { flex: none; }
   .t-secondary-commands { flex: 1; width: auto; }
   .t-quick-btn, .t-settings-opt, .t-settings-btn { min-height: 36px; padding-block: 4px; }
   .t-settings-btn { height: 32px; }

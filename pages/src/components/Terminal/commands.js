@@ -99,8 +99,6 @@ export function getWelcomeOutput() {
     txt(''),
     PROFILE,
     txt(''),
-    { type: 'projects' },
-    txt(''),
   ];
 }
 

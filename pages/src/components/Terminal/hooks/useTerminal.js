@@ -4,7 +4,7 @@ import { getPdfUrl } from '../handlers/utilCommands';
 import { HOME, getNode } from '../data/filesystem';
 
 import { readDisplayPreferences, readPreference, savePreference } from '../utils/displayPreferences';
-export { FONT_SIZES, THEMES, COLORS } from '../utils/displayPreferences';
+export { FONT_SIZES, FONT_SCALES, THEMES, COLORS } from '../utils/displayPreferences';
 
 export default function useTerminal() {
   const [history, setHistory] = useState([]);

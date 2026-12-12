@@ -6,7 +6,7 @@ import {
 
 // Fixed green that survives the accent-color remap (--t-green is overridden by
 // data-color, so semantic green must be inline, not class t-green).
-const HL = 'color:#39D353;font-weight:600';
+const HL = 'color:var(--t-fx-green);font-weight:600';
 
 function notFound(cmd, f) { return txt(`${cmd}: ${f}: No such file or directory`, 't-error'); }
 function isADir(cmd, f) { return txt(`${cmd}: ${f}: Is a directory`, 't-error'); }
@@ -332,8 +332,8 @@ export function cmdDiff(args = [], cwd) {
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     if (a[i] === b[i]) continue;
     same = false;
-    if (a[i] !== undefined) out.push(html(`<span style="color:#FF6B6B">- ${escapeHtml(a[i])}</span>`));
-    if (b[i] !== undefined) out.push(html(`<span style="color:#39D353">+ ${escapeHtml(b[i])}</span>`));
+    if (a[i] !== undefined) out.push(html(`<span style="color:var(--t-fx-red)">- ${escapeHtml(a[i])}</span>`));
+    if (b[i] !== undefined) out.push(html(`<span style="color:var(--t-fx-green)">+ ${escapeHtml(b[i])}</span>`));
   }
   if (same) out.push(txt('(files are identical)', 't-dim'));
   out.push(txt(''));

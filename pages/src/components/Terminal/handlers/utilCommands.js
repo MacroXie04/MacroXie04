@@ -249,7 +249,7 @@ export function cmdCal() {
     if (row.some((c) => parseInt(c, 10) === today)) {
       out.push(html(row
         .map((c) => (parseInt(c, 10) === today
-          ? `<span style="color:#39D353;font-weight:700">${escapeHtml(c)}</span>`
+          ? `<span style="color:var(--t-fx-green);font-weight:700">${escapeHtml(c)}</span>`
           : escapeHtml(c)))
         .join(' ')));
     } else {

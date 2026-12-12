@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { QUICK_COMMANDS } from './commands';
-import useTerminal, { FONT_SIZES, THEMES, COLORS } from './hooks/useTerminal';
+import useTerminal, { FONT_SIZES, FONT_SCALES, THEMES, COLORS } from './hooks/useTerminal';
 import TerminalItem from './TerminalItem';
 import { HOME } from './data/filesystem';
 import terminal from '@assets/data/terminal/terminal.json';
@@ -91,7 +91,7 @@ export default function Terminal() {
     <div
       ref={rootRef}
       className="t-root"
-      style={{ fontSize: FONT_SIZES[fontSize] }}
+      style={{ '--t-fs-scale': FONT_SCALES[fontSize] }}
       data-theme={theme}
       data-color={accentColor}
       onClick={handleRootClick}

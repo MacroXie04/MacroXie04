@@ -18,3 +18,11 @@ export function escapeHtml(s) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+// Decorative multi-line ASCII art as ONE html item. Screen readers get the
+// label instead of the glyphs read one character at a time. `rowsHtml` must
+// already be escaped.
+export function art(rowsHtml, label) {
+  const rows = rowsHtml.map((r) => `<span style="display:block" aria-hidden="true">${r}</span>`).join('');
+  return { type: 'html', content: `<div role="img" aria-label="${escapeHtml(label)}">${rows}</div>` };
+}

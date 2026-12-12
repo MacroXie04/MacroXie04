@@ -39,5 +39,5 @@ test('case studies preserve selected display settings', () => {
   const { container } = openProject('tokenrouter');
   expect(container.querySelector('.p-page')).toHaveAttribute('data-theme', 'light');
   expect(container.querySelector('.p-page')).toHaveAttribute('data-color', 'purple');
-  expect(container.querySelector('.p-page')).toHaveStyle({ fontSize: '1.25rem' });
+  expect(container.querySelector('.p-page').style.getPropertyValue('--t-fs-scale')).toBe(String(1.25 / 1.0625));
 });

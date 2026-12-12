@@ -137,8 +137,10 @@ describe('fun commands', () => {
   });
   test('figlet HX produces the font height (5 glyph rows)', () => {
     const r = run('figlet HX');
-    // [blank, 5 rows, blank]
-    expect(r.output.length).toBe(7);
+    // [blank, one role=img block holding 5 aria-hidden rows, blank]
+    expect(r.output.length).toBe(3);
+    expect(r.output[1].content).toContain('role="img"');
+    expect((r.output[1].content.match(/aria-hidden="true"/g) || []).length).toBe(5);
   });
   test('fortune returns a single adage line', () => {
     const r = run('fortune');

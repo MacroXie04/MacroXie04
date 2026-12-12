@@ -15,6 +15,15 @@
   --t-keyword:   #FFA657;
   --t-string:    #39D353;
   --t-comment:   #9AA6B2;
+  /* Fixed semantic colors for fun-command output (ignore the accent setting). */
+  --t-fx-green:  #39D353;
+  --t-fx-red:    #FF6B6B;
+  --t-fx-orange: #FFA657;
+  --t-fx-yellow: #F9E2AF;
+  --t-fx-cyan:   #56D3C2;
+  --t-fx-blue:   #58A6FF;
+  --t-fx-purple: #BD93F9;
+  --t-fx-grey:   #888888;
   --t-font:      'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, 'Courier New', monospace;
 }
 
@@ -69,6 +78,14 @@
   --t-red:     #AE2525;
   --t-keyword: #8A4200;
   --t-string:  #176C2F;
+  --t-fx-green:  #176C2F;
+  --t-fx-red:    #AE2525;
+  --t-fx-orange: #8A4200;
+  --t-fx-yellow: #7A5B00;
+  --t-fx-cyan:   #065F55;
+  --t-fx-blue:   #155CB0;
+  --t-fx-purple: #6C37A0;
+  --t-fx-grey:   #555555;
 }
 
 /* ============================================================
@@ -105,7 +122,7 @@
   background: var(--t-bg);
   color: var(--t-text);
   font-family: var(--t-font);
-  font-size: 17px;
+  font-size: calc(17px * var(--t-fs-scale, 1));
   line-height: 1.5;
   overflow: hidden;
   cursor: default;
@@ -743,7 +760,7 @@
    ============================================================ */
 @media (max-width: 768px) {
   .t-root {
-    font-size: 15px;
+    font-size: calc(15px * var(--t-fs-scale, 1));
   }
 
   .t-output {
@@ -771,7 +788,7 @@
    ============================================================ */
 @media (max-width: 480px) {
   .t-root {
-    font-size: 14px;
+    font-size: calc(14px * var(--t-fs-scale, 1));
   }
 
   .t-titlebar {
@@ -885,7 +902,7 @@
    ============================================================ */
 @media (max-width: 360px) {
   .t-root {
-    font-size: 13px;
+    font-size: calc(13px * var(--t-fs-scale, 1));
   }
 
   .t-profile-img {
@@ -944,4 +961,17 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .t-root *, .t-root *::before, .t-root *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Short landscape viewports: keep the chrome from eating the screen. */
+@media (max-height: 500px) {
+  .t-titlebar { height: 40px; }
+  .t-quick-cmds { flex-direction: row; flex-wrap: nowrap; padding: 6px 12px; gap: 8px; }
+  .t-primary-commands { width: auto; }
+  .t-primary-command { flex: none; }
+  .t-secondary-commands { flex: 1; width: auto; }
+  .t-icp-trigger { margin-left: 0; }
+  .t-quick-btn, .t-settings-opt, .t-settings-btn { min-height: 36px; padding-block: 4px; }
+  .t-settings-btn { height: 32px; }
+  .t-input-help { display: none; }
 }

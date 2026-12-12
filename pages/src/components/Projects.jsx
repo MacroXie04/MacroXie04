@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import projects from '@assets/data/content/projects.json';
 import profile from '@assets/data/content/profile.json';
-import { FONT_SIZES, readDisplayPreferences } from './Terminal/utils/displayPreferences';
+import { FONT_SCALES, readDisplayPreferences } from './Terminal/utils/displayPreferences';
 import './Projects.css';
 
 export function FeaturedProjects() {
@@ -68,7 +68,7 @@ export default function ProjectPage() {
   }, [project]);
 
   return (
-    <div className="t-root p-page" data-theme={display.theme} data-color={display.accentColor} style={{ fontSize: FONT_SIZES[display.fontSize] }}>
+    <div className="t-root p-page" data-theme={display.theme} data-color={display.accentColor} style={{ '--t-fs-scale': FONT_SCALES[display.fontSize] }}>
       <nav className="p-nav" aria-label="Project navigation">
         <a className="t-link" href="/#/">Back to terminal</a>
         <a className="t-link" href="/resume/Hongzhe_CV.pdf" download>Download resume</a>

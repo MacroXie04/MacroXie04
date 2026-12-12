@@ -299,6 +299,26 @@ export default function Terminal() {
               {cmd}
             </button>
           ))}
+          <button
+            ref={icpTriggerRef}
+            className="t-quick-btn t-icp-trigger"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={icpOpen}
+            aria-controls="t-icp-dialog"
+            onClick={() => {
+              setSettingsOpen(false);
+              setIcpOpen(true);
+            }}
+          >
+            <img
+              className="t-icp-logo"
+              src={miitLogo}
+              alt=""
+              aria-hidden="true"
+            />
+            <span>{ui.terminal.icp.label}</span>
+          </button>
         </div>
       </nav>
 
@@ -338,33 +358,13 @@ export default function Terminal() {
             aria-describedby="terminal-input-help"
           />
         </div>
-        <p id="terminal-input-help" className="t-input-help">
+        <p id="terminal-input-help" className="t-sr-only">
           {touch
             ? 'Tap a button above, or type a command and press Enter.'
             : 'Type a command and press Enter. ↑/↓ browse history; Ctrl+Space completes.'}
         </p>
         {tabHint && <div className="t-line t-dim">{tabHint}</div>}
         <footer className="t-footer">
-          <button
-            ref={icpTriggerRef}
-            className="t-footer-btn t-icp-trigger"
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={icpOpen}
-            aria-controls="t-icp-dialog"
-            onClick={() => {
-              setSettingsOpen(false);
-              setIcpOpen(true);
-            }}
-          >
-            <img
-              className="t-icp-logo"
-              src={miitLogo}
-              alt=""
-              aria-hidden="true"
-            />
-            <span>{ui.terminal.icp.label}</span>
-          </button>
           <button
             className="t-footer-btn t-footer-end"
             type="button"

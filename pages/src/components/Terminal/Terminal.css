@@ -189,8 +189,8 @@
   font-family: var(--t-font);
   font-size: var(--t-fs-sm);
   padding: 0 12px;
-  height: 34px;
-  min-height: 44px;
+  height: 32px;
+  min-height: 32px;
   border-radius: 6px;
   cursor: pointer;
   display: flex;
@@ -246,8 +246,8 @@
   color: var(--t-dim);
   font-family: var(--t-font);
   font-size: var(--t-fs-sm);
-  padding: 6px 14px;
-  min-height: 44px;
+  padding: 4px 12px;
+  min-height: 34px;
   border-radius: 4px;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background 0.15s;
@@ -442,6 +442,18 @@
   font-size: var(--t-fs-sm);
 }
 
+/* Contact links as a tidy row of chips instead of loose dashed-underline text. */
+.t-profile-links { gap: 8px; margin-top: 10px; }
+.t-profile-links .t-link,
+.p-actions .t-link {
+  padding: 2px 10px;
+  border: 1px solid var(--t-border);
+  border-radius: 4px;
+  line-height: 1.6;
+}
+.t-profile-links .t-link:hover,
+.p-actions .t-link:hover { border-color: var(--t-accent); }
+
 /* ============================================================
    Input Line
    ============================================================ */
@@ -484,7 +496,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 10px max(16px, calc((100% - 1080px) / 2));
+  padding: 8px max(16px, calc((100% - 1080px) / 2));
   background: var(--t-bg-bar);
   border-bottom: 1px solid var(--t-border);
   flex-shrink: 0;
@@ -526,8 +538,8 @@
   color: var(--t-dim);
   font-family: var(--t-font);
   font-size: var(--t-fs-sm);
-  padding: 8px 16px;
-  min-height: 44px;
+  padding: 4px 12px;
+  min-height: 34px;
   border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
@@ -583,6 +595,10 @@
 }
 .t-footer-btn:hover { color: var(--t-accent); }
 .t-footer-end { margin-left: auto; }
+.t-icp-trigger {
+  margin-left: auto;
+  gap: 8px;
+}
 .t-icp-logo {
   width: 16px;
   height: 16px;
@@ -854,8 +870,10 @@
 .t-profile-edu { font-size: var(--t-fs-sm); }
 .t-primary-command:not(.t-cta) { color: var(--t-accent); border-color: var(--t-accent); }
 
-/* Touch: enlarge inline-link hit areas without moving the underline. */
+/* Touch: full-size controls and larger inline-link hit areas. */
 @media (pointer: coarse) {
+  .t-quick-btn, .t-settings-opt { min-height: 44px; padding: 8px 16px; }
+  .t-settings-btn { height: 40px; min-height: 44px; }
   .t-link, .t-line a { position: relative; }
   .t-link::after, .t-line a::after { content: ''; position: absolute; inset: -12px -4px; }
 }

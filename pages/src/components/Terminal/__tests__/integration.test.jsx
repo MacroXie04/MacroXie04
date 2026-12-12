@@ -24,7 +24,7 @@ describe('Terminal UI integration', () => {
     render(<Terminal />);
     const trigger = screen.getByRole('button', { name: '京ICP备2026040481号' });
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
-    expect(trigger).toHaveClass('t-footer-btn');
+    expect(trigger).toHaveClass('t-quick-btn');
     expect(trigger.querySelector('.t-icp-logo')).toHaveAttribute('src', 'test-file-stub');
 
     fireEvent.click(trigger);

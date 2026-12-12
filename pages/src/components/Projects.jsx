@@ -8,9 +8,7 @@ import './Projects.css';
 export function FeaturedProjects() {
   return (
     <section className="p-featured" aria-label="Featured projects" onClick={event => event.stopPropagation()}>
-      <div className="p-section-heading">
-        <h2>Selected work</h2>
-      </div>
+      <h2 className="t-sr-only">Selected work</h2>
       <div className="p-grid">
         {projects.map(project => (
           <article key={project.slug} className="p-card">
@@ -24,7 +22,6 @@ export function FeaturedProjects() {
           </article>
         ))}
       </div>
-      <p className="p-contact">Have a software engineering opportunity? <a className="t-link" href={`mailto:${profile.email}`}>Get in touch</a>.</p>
     </section>
   );
 }

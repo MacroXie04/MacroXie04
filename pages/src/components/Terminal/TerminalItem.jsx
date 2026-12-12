@@ -10,7 +10,6 @@ export default function TerminalItem({ item, idx }) {
           <h2 className="t-profile-name">{item.name}</h2>
           <div className="t-profile-role">{item.role}</div>
           <div className="t-profile-edu">{item.education}</div>
-          {item.tagline && <p className="t-profile-tagline">{item.tagline}</p>}
           <div className="t-profile-links" onClick={event => event.stopPropagation()}>
             <a href={`mailto:${item.email}`} className="t-link">{item.email}</a>
             <a href={item.github} target="_blank" rel="noopener noreferrer" className="t-link">

@@ -44,7 +44,7 @@ import {
 import {
   cmdUname, cmdDate, cmdUptime, cmdPing, cmdExit,
   cmdHistory, cmdSettings, cmdFont, cmdTheme, cmdColor,
-  cmdMan, cmdWhich, cmdPrint, cmdDownloadCv, cmdCal,
+  cmdMan, cmdWhich, cmdPrint, cmdDownloadCv, cmdResume, cmdCal,
   cmdSeq, cmdExpr, cmdBc, cmdEnv, cmdBasename, cmdDirname, cmdId, cmdLess, cmdYes, cmdSleep,
 } from './handlers/utilCommands';
 import {
@@ -137,8 +137,8 @@ const COMMAND_LIST = [
   { name: 'rm', category: 'core', hidden: true,
     pre: (ctx) => (isDestructiveRm(ctx.args) ? { bomb: true, output: [] } : null),
     run: () => ({ output: [txt(''), txt('rm: permission denied', 't-error'), txt('')] }) },
-  { name: 'cv', aliases: ['resume'], category: 'core', summary: 'Download resume PDF',
-    run: () => cmdDownloadCv() },
+  { name: 'cv', aliases: ['resume'], category: 'core', summary: 'Open resume PDF (see also: download resume)',
+    run: () => cmdResume() },
   { name: 'download', category: 'core', hidden: true, completer: downloadCompleter,
     run: (ctx) => runDownload(ctx) },
 

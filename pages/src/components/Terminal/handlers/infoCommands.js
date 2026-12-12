@@ -155,18 +155,8 @@ export function cmdProjects(args = []) {
     return { output: out };
   }
 
-  const out = [txt(''), txt(ui.headings.projects, 't-title'), txt('')];
-  PROJECTS.forEach((p) => {
-    out.push(txt(`  ${p.name}  (${p.slug})`, 't-green'));
-    out.push(txt(`    ${p.date} · ${p.tech.join(' · ')}`, 't-blue'));
-    out.push(txt(`    ${p.desc}`, 't-dim'));
-    out.push({ type: 'link', text: `    Read ${p.name} case study`, href: `/#/projects/${p.slug}` });
-    if (p.repo) out.push({ type: 'link', text: `    ${p.repo}`, href: p.repo });
-    out.push(txt(''));
-  });
-  out.push(txt(ui.tips.projects, 't-dim'));
-  out.push(txt(''));
-  return { output: out };
+  // Same card UI as the landing page instead of a wide plain-text list.
+  return { output: [txt(''), { type: 'projects' }, txt('')] };
 }
 
 export function cmdEducation() {

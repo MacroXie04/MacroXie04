@@ -15,9 +15,10 @@ export default function TerminalItem({ item, idx }) {
             <a href={`mailto:${item.email}`} className="t-link">{item.email}</a>
             <a href={item.github} target="_blank" rel="noopener noreferrer" className="t-link">
               {item.github.replace('https://', '')}
+              <span className="t-sr-only"> (opens in new tab)</span>
             </a>
             <a href={`tel:${item.phone.replace(/[^\d+]/g, '')}`} className="t-link">{item.phone}</a>
-            {item.linkedin && <a href={item.linkedin} target="_blank" rel="noopener noreferrer" className="t-link">LinkedIn</a>}
+            {item.linkedin && <a href={item.linkedin} target="_blank" rel="noopener noreferrer" className="t-link">LinkedIn<span className="t-sr-only"> (opens in new tab)</span></a>}
           </div>
         </div>
       </div>
@@ -62,10 +63,12 @@ export default function TerminalItem({ item, idx }) {
           href={item.href}
           target={isExternal ? '_blank' : undefined}
           rel={isExternal ? 'noopener noreferrer' : undefined}
+          download={item.download || undefined}
           className={`t-link ${item.cls || ''}`}
           onClick={e => e.stopPropagation()}
         >
           {item.text}
+          {isExternal && <span className="t-sr-only"> (opens in new tab)</span>}
         </a>
       </div>
     );

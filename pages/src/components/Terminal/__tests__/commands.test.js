@@ -162,9 +162,8 @@ describe('content commands', () => {
     }));
   });
   test('projects lists all with slugs', () => {
-    const body = texts(run('projects'));
-    expect(body).toContain('MobileID');
-    expect(body).toContain('(tokenrouter)');
+    // Renders the same card component as the landing page.
+    expect(run('projects').output.some((i) => i.type === 'projects')).toBe(true);
   });
   test('projects <slug> shows detail with a clickable repo link', () => {
     const r = run('projects mobileid');
@@ -196,14 +195,17 @@ describe('content commands', () => {
     expect(r.output.length).toBe(3);
     expect(texts(r)).toContain('Python');
   });
-  test('cv downloads the current stable resume filename', () => {
+  test('cv opens the resume PDF in a new tab with an explicit download link', () => {
     const r = run('cv');
+    expect(r.openUrl).toContain('/resume/Hongzhe_CV.pdf');
+    expect(r.downloadUrl).toBeUndefined();
+    expect(r.output.some((i) => i.type === 'link' && i.download === 'Hongzhe_CV.pdf')).toBe(true);
+  });
+  test('hidden download command downloads the current stable resume filename', () => {
+    const r = run('download resume');
     expect(r.downloadUrl).toContain('/resume/Hongzhe_CV.pdf');
     expect(r.downloadFilename).toBe('Hongzhe_CV.pdf');
-  });
-  test('hidden download command accepts explicit resume targets', () => {
-    expect(run('download resume')).toEqual(run('cv'));
-    expect(run('download resume.pdf')).toEqual(run('cv'));
+    expect(run('download resume.pdf')).toEqual(r);
     expect(texts(run('download'))).toContain('Usage: download');
   });
 });

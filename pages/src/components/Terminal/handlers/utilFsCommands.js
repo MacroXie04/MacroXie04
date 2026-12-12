@@ -4,7 +4,7 @@ import {
   resolvePath, getNode, readFile, fileContent, utf8Size, walk, stat, isDir,
 } from '../data/filesystem';
 
-// Fixed green that survives the accent-color remap (--t-green is overridden by
+// Fixed green that survives the accent-color remap (--t-accent is overridden by
 // data-color, so semantic green must be inline, not class t-green).
 const HL = 'color:var(--t-fx-green);font-weight:600';
 

@@ -10,7 +10,6 @@ export function FeaturedProjects() {
     <section className="p-featured" aria-label="Featured projects" onClick={event => event.stopPropagation()}>
       <div className="p-section-heading">
         <h2>Selected work</h2>
-        <a className="t-link" href="/resume/Hongzhe_CV.pdf" download>Download resume</a>
       </div>
       <div className="p-grid">
         {projects.map(project => (
@@ -20,7 +19,7 @@ export function FeaturedProjects() {
             <p className="p-stack">{project.tech.slice(0, 3).join(' · ')}</p>
             <div className="p-actions">
               <a className="p-button" href={`/#/projects/${project.slug}`}>Explore {project.name}</a>
-              <a className="t-link" href={project.repo} target="_blank" rel="noopener noreferrer">GitHub repository</a>
+              <a className="t-link" href={project.repo} target="_blank" rel="noopener noreferrer">GitHub repository<span className="t-sr-only"> (opens in new tab)</span></a>
             </div>
           </article>
         ))}
@@ -81,7 +80,7 @@ export default function ProjectPage() {
             <h1 ref={titleRef} tabIndex={-1}>{project.name}</h1>
             <p className="p-intro">{project.summary}</p>
             <p className="p-stack">{project.tech.join(' · ')}</p>
-            <a className="p-button" href={project.repo} target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+            <a className="p-button" href={project.repo} target="_blank" rel="noopener noreferrer">View source on GitHub<span className="t-sr-only"> (opens in new tab)</span></a>
           </header>
           <div className="p-story-grid">
             <section><h2>The problem</h2><p>{project.caseStudy.problem}</p></section>
@@ -90,7 +89,7 @@ export default function ProjectPage() {
           <ProjectWalkthrough key={project.slug} project={project} />
           <section className="p-decision"><h2>An engineering decision</h2><p>{project.caseStudy.decision}</p></section>
           <section className="p-evidence"><h2>Evidence in the code</h2><p>{project.caseStudy.evidence}</p>
-            <ul>{project.caseStudy.links.map(link => <li key={link.url}><a className="t-link" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}</ul>
+            <ul>{project.caseStudy.links.map(link => <li key={link.url}><a className="t-link" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span className="t-sr-only"> (opens in new tab)</span></a></li>)}</ul>
           </section>
           <footer className="p-footer"><p>Discuss this project or a software engineering opportunity.</p><a className="p-button" href={`mailto:${profile.email}`}>Contact Hongzhe</a></footer>
         </>}

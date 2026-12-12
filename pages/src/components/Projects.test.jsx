@@ -16,7 +16,7 @@ test.each([
   const view = openProject(slug);
   expect(screen.getByRole('heading', { level: 1, name })).toHaveFocus();
   expect(document.title).toBe(`${name} | Hongzhe Xie`);
-  expect(screen.getByRole('link', { name: 'View source on GitHub' })).toHaveAttribute('href', `https://github.com/MacroXie04/${name}`);
+  expect(screen.getByRole('link', { name: /^View source on GitHub/ })).toHaveAttribute('href', `https://github.com/MacroXie04/${name}`);
   const step = screen.getByRole('button', { name: lastStep });
   fireEvent.click(step);
   expect(step).toHaveAttribute('aria-current', 'step');

@@ -24,7 +24,7 @@ describe('Terminal UI integration', () => {
     render(<Terminal />);
     const trigger = screen.getByRole('button', { name: '京ICP备2026040481号' });
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
-    expect(trigger).toHaveClass('t-quick-btn');
+    expect(trigger).toHaveClass('t-footer-btn');
     expect(trigger.querySelector('.t-icp-logo')).toHaveAttribute('src', 'test-file-stub');
 
     fireEvent.click(trigger);
@@ -229,7 +229,7 @@ describe('Terminal UI integration', () => {
     render(<Terminal />);
     expect(screen.getByRole('link', { name: 'Explore TokenRouter' })).toHaveAttribute('href', '/#/projects/tokenrouter');
     expect(screen.getByRole('link', { name: 'Explore MobileID' })).toHaveAttribute('href', '/#/projects/mobileid');
-    expect(screen.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', 'https://www.linkedin.com/in/hongzhexie/');
+    expect(screen.getByRole('link', { name: /^LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/in/hongzhexie/');
     fireEvent.click(screen.getByRole('link', { name: 'Skip to portfolio' }));
     expect(screen.getByRole('main')).toHaveFocus();
   });

@@ -27,7 +27,7 @@ saveJson('assets/data/content/contact.json', {
 });
 
 const readme = [
-  `# ${profile.name}`, '', `${profile.role}. ${profile.tagline}`, '', '## Education',
+  `# ${profile.name}`, '', profile.role, '', '## Education',
   ...education.flatMap(school => [
     `**${school.school}**`, school.location,
     ...[school.expected, school.program, school.gpa].filter(Boolean), '',
@@ -74,7 +74,7 @@ for (const project of projects) {
 saveJson('assets/data/terminal/filesystem.json', filesystem);
 
 const fallback = `<div class="portfolio-fallback"><main>
-<h1>${e(profile.name)}</h1><p>${e(profile.role)}</p><p>${e(profile.tagline)}</p>
+<h1>${e(profile.name)}</h1><p>${e(profile.role)}</p>
 <nav aria-label="Contact and resume"><a href="/resume/Hongzhe_CV.pdf" download>Download resume</a>${contacts.filter(([label]) => label !== 'Phone').map(([label,,href]) => `<a href="${e(href)}">${e(label)}</a>`).join('')}</nav>
 <h2>Selected work</h2>
 ${projects.map(project => `<details><summary>${e(project.name)} — ${e(project.summary)}</summary><h3>The problem</h3><p>${e(project.caseStudy.problem)}</p><h3>What I built</h3><p>${e(project.desc)}</p><h3>An engineering decision</h3><p>${e(project.caseStudy.decision)}</p><h3>Evidence in the code</h3><p>${e(project.caseStudy.evidence)}</p><ul>${project.caseStudy.links.map(link => `<li><a href="${e(link.url)}">${e(link.label)}</a></li>`).join('')}</ul><p><a href="${e(project.repo)}">${e(project.name)} on GitHub</a></p></details>`).join('\n')}

@@ -220,7 +220,8 @@
   padding: 14px 16px;
   z-index: var(--z-dropdown);
   min-width: 280px;
-  max-height: calc(100dvh - 66px);
+  max-width: calc(100% - 24px);
+  max-height: calc(100cqh - 66px);
   overflow-y: auto;
   overscroll-behavior: contain;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
@@ -281,7 +282,7 @@
   overflow-x: hidden;
   position: relative; /* contain the sr-only helpers so they add no scroll space */
   min-height: 0;
-  padding: 16px max(20px, calc((100% - 1080px) / 2)) 8px;
+  padding: 16px 20px 8px;
 }
 
 .t-output::-webkit-scrollbar {
@@ -391,7 +392,6 @@
   border-left: 3px solid var(--t-accent);
   border-radius: 6px;
   margin: 4px 0;
-  max-width: 1080px;
 }
 
 .t-profile-img {
@@ -425,13 +425,6 @@
 .t-profile-edu {
   color: var(--t-dim);
   font-size: var(--t-fs-sm);
-}
-
-.t-profile-tagline {
-  color: var(--t-text);
-  font-size: 1em;
-  max-width: 700px;
-  margin-top: 4px;
 }
 
 .t-profile-links {
@@ -497,7 +490,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 8px max(16px, calc((100% - 1080px) / 2));
+  padding: 8px 20px;
   background: var(--t-bg-bar);
   border-bottom: 1px solid var(--t-border);
   flex-shrink: 0;
@@ -838,14 +831,17 @@
 }
 
 /* ============================================================
-   Responsive (one block per breakpoint: 768 / 480 / 360)
+   Compact content follows the terminal size, including manual resizing.
    ============================================================ */
 @media (max-width: 768px) {
   .t-root { --t-fs: calc(15px * var(--t-fs-scale, 1)); }
+}
+
+@container terminal (max-width: 768px) {
   .t-output { padding: 12px 14px 8px; }
-  .t-quick-cmds { flex-direction: column; }
+  .t-quick-cmds { flex-direction: column; padding-inline: 14px; }
   .t-secondary-commands { flex: none; width: 100%; }
-  .t-profile-card { max-width: 100%; padding: 14px 16px; gap: 14px; }
+  .t-profile-card { padding: 14px 16px; gap: 14px; }
   .t-profile-img { width: 100px; height: 100px; }
 }
 
@@ -860,7 +856,7 @@
   /* Prevent iOS Safari from zooming the page when the prompt receives focus. */
   .t-input { font-size: max(16px, 1em); }
   .t-settings-btn { height: 40px; padding: 0 12px; }
-  .t-settings-panel { position: fixed; top: 56px; left: 8px; right: 8px; width: auto; min-width: 0; max-height: calc(100dvh - 64px); }
+  .t-settings-panel { position: fixed; top: 56px; left: 8px; right: 8px; width: auto; min-width: 0; max-width: none; max-height: calc(100cqh - 64px); }
   .t-icp-overlay { padding: 12px; }
   .t-icp-dialog { max-height: calc(100dvh - 24px); padding: 22px 16px 18px; }
   .t-icp-detail-row { gap: 6px; padding: 12px 14px; }
@@ -875,8 +871,8 @@
   .t-profile-img { width: 90px; height: 90px; }
 }
 
-/* Short landscape viewports: keep the chrome from eating the screen. */
-@media (max-height: 500px) {
+/* Short windows and landscape viewports. */
+@container terminal (max-height: 500px) {
   .t-titlebar { height: 40px; }
   .t-quick-cmds { flex-direction: row; flex-wrap: nowrap; padding: 6px 12px; gap: 8px; }
   .t-secondary-commands { flex: 1; width: auto; }

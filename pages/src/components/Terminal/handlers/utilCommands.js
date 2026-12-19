@@ -3,12 +3,12 @@ import { pdfBinaryError } from './fsCommands';
 import { HOME, resolvePath, getNode, isDir } from '../data/filesystem';
 import { PROFILE } from '../data/profile';
 import { EXPERIENCE_ITEMS } from '../data/experienceData';
+import { resumePdf } from '@assets/data/terminal/filesystem.json';
 
-const PDF_PATH = 'resume/Hongzhe_CV.pdf';
-const PDF_DOWNLOAD_FILENAME = 'Hongzhe_CV.pdf';
+const PDF_DOWNLOAD_FILENAME = resumePdf.filename;
 
 export function getPdfUrl() {
-  return new URL(PDF_PATH, document.baseURI).href;
+  return new URL(`resume/${PDF_DOWNLOAD_FILENAME}`, document.baseURI).href;
 }
 
 export function cmdPrint() {
@@ -18,12 +18,12 @@ export function cmdPrint() {
   };
 }
 
-// `resume` / `cv`: open the PDF in a new tab, with an inline summary and an
-// explicit download link so nothing is saved to disk unexpectedly.
+// The desktop opens Preview. Keep the direct URL for standalone clients.
 export function cmdResume() {
   const url = getPdfUrl();
   const latest = EXPERIENCE_ITEMS[0];
   return {
+    openApp: 'preview',
     openUrl: url,
     output: [
       txt(''),
@@ -32,7 +32,7 @@ export function cmdResume() {
       txt(`  ${PROFILE.education}`, 't-dim'),
       ...(latest ? [txt(`  Latest: ${latest.title} @ ${latest.org}`, 't-dim')] : []),
       txt(''),
-      txt('  Opening the PDF in a new tab…', 't-dim'),
+      txt('  Opening the PDF in Preview…', 't-dim'),
       { type: 'link', text: '  Open PDF', href: url },
       { type: 'link', text: `  Download ${PDF_DOWNLOAD_FILENAME}`, href: url, download: PDF_DOWNLOAD_FILENAME },
       txt(''),

@@ -10,7 +10,7 @@ export { FONT_SIZES, FONT_SCALES, THEMES, COLORS } from '../utils/displayPrefere
 // Quick-bar commands that do something besides print (open/download/clear/navigate).
 const SIDE_EFFECT_COMMANDS = new Set(['resume', 'cv', 'clear', 'github']);
 
-export default function useTerminal() {
+export default function useTerminal(openApp) {
   const [history, setHistory] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [cmdHistory, setCmdHistory] = useState([]);
@@ -101,11 +101,18 @@ export default function useTerminal() {
     };
 
     syncVisualViewport();
+    // The terminal can resize independently of the browser on a desktop.
+    const output = bottomRef.current?.parentElement;
+    const observer = window.ResizeObserver && new ResizeObserver(() => {
+      if (document.activeElement === inputRef.current) scrollToBottom('auto');
+    });
+    if (output) observer?.observe(output);
     window.addEventListener('resize', handleViewportChange);
     viewport?.addEventListener('resize', handleViewportChange);
     viewport?.addEventListener('scroll', handleViewportChange);
 
     return () => {
+      observer?.disconnect();
       window.removeEventListener('resize', handleViewportChange);
       viewport?.removeEventListener('resize', handleViewportChange);
       viewport?.removeEventListener('scroll', handleViewportChange);
@@ -151,7 +158,9 @@ export default function useTerminal() {
       setBombing(true);
       setTimeout(() => setBombing(false), 3500);
     }
-    if (result?.openUrl) {
+    if (result?.openApp && openApp) {
+      openApp(result.openApp);
+    } else if (result?.openUrl) {
       window.open(result.openUrl, '_blank', 'noopener,noreferrer');
     }
     if (result?.downloadUrl) {
@@ -189,7 +198,7 @@ export default function useTerminal() {
     }]);
     setCmdHistory(prev => [trimmed, ...prev]);
     setHistoryIdx(-1);
-  }, [fontSize, theme, accentColor, cwd, setFontSize, setTheme, setColor, setCwd, cmdHistory]);
+  }, [fontSize, theme, accentColor, cwd, setFontSize, setTheme, setColor, setCwd, cmdHistory, openApp]);
 
   const handleTab = useCallback((currentInput) => {
     const result = getCompletions(currentInput, cwd);

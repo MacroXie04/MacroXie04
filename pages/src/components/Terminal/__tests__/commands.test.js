@@ -1,5 +1,8 @@
 import { processCommand } from '../commands';
 import { HOME } from '../data/filesystem';
+import { resumePdf } from '@assets/data/terminal/filesystem.json';
+
+const pageCount = `${resumePdf.pages} ${resumePdf.pages === 1 ? 'page' : 'pages'}`;
 
 const S = { fontSize: 'medium', theme: 'default', accentColor: 'green', cwd: HOME };
 const run = (line, over = {}) => processCommand(line, { ...S, ...over });
@@ -81,7 +84,8 @@ describe('VFS-backed text utilities', () => {
     expect(python).toContain('Python source');
     expect(python).not.toContain('executable');
     expect(texts(run('file .secret'))).toContain('Unicode text, UTF-8');
-    expect(texts(run('file resume/Hongzhe_CV.pdf')).trim()).toBe('resume/Hongzhe_CV.pdf: PDF document, version 1.5, 1 page');
+    expect(texts(run('file resume/Hongzhe_CV.pdf')).trim())
+      .toBe(`resume/Hongzhe_CV.pdf: PDF document, version ${resumePdf.version}, ${pageCount}`);
   });
 
   test('cat on the resume PDF points to executable download commands', () => {
@@ -92,11 +96,10 @@ describe('VFS-backed text utilities', () => {
   });
 
   test('resume PDF metadata is consistent across ls/stat/file', () => {
-    expect(texts(run('ls -l resume'))).toContain('174.9K');
+    const { bytes } = resumePdf;
+    expect(texts(run('ls -l resume'))).toContain(`${(bytes / 1024).toFixed(1)}K`);
     const metadata = texts(run('stat resume/Hongzhe_CV.pdf'));
-    expect(metadata).toContain('Size: 179077');
-    expect(metadata).toContain('Blocks: 350');
-    expect(metadata.split('\n')).toContain('  Size: 179077\tBlocks: 350\tPDF document, 1 page');
+    expect(metadata.split('\n')).toContain(`  Size: ${bytes}\tBlocks: ${Math.ceil(bytes / 512)}\tPDF document, ${pageCount}`);
   });
 
   test.each([
@@ -196,8 +199,9 @@ describe('content commands', () => {
     expect(r.output.length).toBe(3);
     expect(texts(r)).toContain('Python');
   });
-  test('cv opens the resume PDF in a new tab with an explicit download link', () => {
+  test('cv requests Preview and returns the direct PDF and download links', () => {
     const r = run('cv');
+    expect(r.openApp).toBe('preview');
     expect(r.openUrl).toContain('/resume/Hongzhe_CV.pdf');
     expect(r.downloadUrl).toBeUndefined();
     expect(r.output.some((i) => i.type === 'link' && i.download === 'Hongzhe_CV.pdf')).toBe(true);

@@ -20,4 +20,4 @@ University of California, Davis — Expected May 2028
 - GitHub: [github.com/MacroXie04](https://github.com/MacroXie04)
 - Phone: [+1 (206) 333-8881](tel:+12063338881)
 
-![Banner](assets/images/index.jpeg)
+![Banner](assets/images/banner.webp)

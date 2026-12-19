@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import Desktop from '../Desktop';
 import { QUICK_COMMANDS } from './commands';
 import useTerminal, { FONT_SIZES, FONT_SCALES, THEMES, COLORS } from './hooks/useTerminal';
 import TerminalItem from './TerminalItem';
+import TerminalWindow from './TerminalWindow';
 import { HOME } from './data/filesystem';
 import terminal from '@assets/data/terminal/terminal.json';
 import ui from '@assets/data/ui.json';
@@ -27,10 +29,13 @@ function useScrollFade(ref) {
     };
     update();
     el.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    const observer = window.ResizeObserver && new ResizeObserver(update);
+    observer?.observe(el);
+    if (!observer) window.addEventListener('resize', update);
     return () => {
       el.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      observer?.disconnect();
+      if (!observer) window.removeEventListener('resize', update);
     };
   }, [ref]);
 }
@@ -43,6 +48,10 @@ export function formatPrompt(cwd = HOME) {
 }
 
 export default function Terminal() {
+  return <Desktop terminal={TerminalSession} />;
+}
+
+function TerminalSession({ windowProps, open }) {
   const [icpOpen, setIcpOpen] = useState(false);
   const icpTriggerRef = useRef(null);
   const icpDialogRef = useRef(null);
@@ -60,7 +69,7 @@ export default function Terminal() {
     bombing,
     rootRef, bottomRef, inputRef, latestEntryRef,
     handleRootClick, handleKeyDown, handleQuickCmd,
-  } = useTerminal();
+  } = useTerminal(open);
 
   useScrollFade(secondaryRef);
 
@@ -75,7 +84,7 @@ export default function Terminal() {
   const touch = supportsTouch();
 
   useEffect(() => {
-    if (!settingsOpen) return undefined;
+    if (!settingsOpen || !windowProps.active) return undefined;
     const closeOnEscape = event => {
       if (event.key === 'Escape') {
         setSettingsOpen(false);
@@ -84,7 +93,7 @@ export default function Terminal() {
     };
     document.addEventListener('keydown', closeOnEscape);
     return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [settingsOpen, setSettingsOpen]);
+  }, [settingsOpen, setSettingsOpen, windowProps.active]);
 
   useEffect(() => {
     if (!icpOpen) return undefined;
@@ -123,6 +132,71 @@ export default function Terminal() {
       trigger?.focus();
     };
   }, [icpOpen]);
+
+  const settings = (
+    <>
+      <button
+        ref={settingsTriggerRef}
+        className="t-settings-btn"
+        onClick={e => { e.stopPropagation(); setSettingsOpen(o => !o); }}
+        type="button"
+        aria-label="Settings"
+        aria-expanded={settingsOpen}
+        aria-controls="terminal-settings"
+      >
+        settings
+      </button>
+      {settingsOpen && (
+        <div id="terminal-settings" className="t-settings-panel" aria-label="Display settings" onClick={e => e.stopPropagation()}>
+          <div className="t-settings-label" id="t-set-font">{ui.terminal.settingsPanel.fontSize}</div>
+          <div className="t-settings-options" role="group" aria-labelledby="t-set-font">
+            {Object.keys(FONT_SIZES).map(size => (
+              <button
+                key={size}
+                type="button"
+                className={`t-settings-opt${fontSize === size ? ' active' : ''}`}
+                aria-pressed={fontSize === size}
+                onClick={() => setFontSize(size)}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+
+          <div className="t-settings-label t-settings-section" id="t-set-bg">{ui.terminal.settingsPanel.background}</div>
+          <div className="t-settings-options" role="group" aria-labelledby="t-set-bg">
+            {THEMES.map(t => (
+              <button
+                key={t.key}
+                type="button"
+                className={`t-settings-opt${theme === t.key ? ' active' : ''}`}
+                aria-pressed={theme === t.key}
+                onClick={() => setTheme(t.key)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="t-settings-label t-settings-section" id="t-set-accent">{ui.terminal.settingsPanel.accentColor}</div>
+          <div className="t-settings-options" role="group" aria-labelledby="t-set-accent">
+            {COLORS.map(c => (
+              <button
+                key={c.key}
+                type="button"
+                className={`t-settings-opt${accentColor === c.key ? ' active' : ''}`}
+                aria-pressed={accentColor === c.key}
+                onClick={() => setColor(c.key)}
+              >
+                <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: c.hex, marginRight: 6, verticalAlign: 'middle' }} />
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
 
   return (
     <div
@@ -211,157 +285,96 @@ export default function Terminal() {
         </div>
       )}
 
-      {/* Title Bar */}
-      <div className="t-titlebar">
-        <div className="t-dots">
-          <span className="t-dot t-dot-red" />
-          <span className="t-dot t-dot-yellow" />
-          <span className="t-dot t-dot-green" />
-        </div>
-        <div className="t-titlebar-title">{ui.terminal.windowTitle}</div>
-        <button
-          ref={settingsTriggerRef}
-          className="t-settings-btn"
-          onClick={e => { e.stopPropagation(); setSettingsOpen(o => !o); }}
-          type="button"
-          aria-label="Settings"
-          aria-expanded={settingsOpen}
-          aria-controls="terminal-settings"
-        >
-          settings
-        </button>
-        {settingsOpen && (
-          <div id="terminal-settings" className="t-settings-panel" aria-label="Display settings" onClick={e => e.stopPropagation()}>
-            <div className="t-settings-label" id="t-set-font">{ui.terminal.settingsPanel.fontSize}</div>
-            <div className="t-settings-options" role="group" aria-labelledby="t-set-font">
-              {Object.keys(FONT_SIZES).map(size => (
-                <button
-                  key={size}
-                  type="button"
-                  className={`t-settings-opt${fontSize === size ? ' active' : ''}`}
-                  aria-pressed={fontSize === size}
-                  onClick={() => setFontSize(size)}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
-
-            <div className="t-settings-label t-settings-section" id="t-set-bg">{ui.terminal.settingsPanel.background}</div>
-            <div className="t-settings-options" role="group" aria-labelledby="t-set-bg">
-              {THEMES.map(t => (
-                <button
-                  key={t.key}
-                  type="button"
-                  className={`t-settings-opt${theme === t.key ? ' active' : ''}`}
-                  aria-pressed={theme === t.key}
-                  onClick={() => setTheme(t.key)}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="t-settings-label t-settings-section" id="t-set-accent">{ui.terminal.settingsPanel.accentColor}</div>
-            <div className="t-settings-options" role="group" aria-labelledby="t-set-accent">
-              {COLORS.map(c => (
-                <button
-                  key={c.key}
-                  type="button"
-                  className={`t-settings-opt${accentColor === c.key ? ' active' : ''}`}
-                  aria-pressed={accentColor === c.key}
-                  onClick={() => setColor(c.key)}
-                >
-                  <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: c.hex, marginRight: 6, verticalAlign: 'middle' }} />
-                  {c.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Quick Command Buttons */}
-      <nav className="t-quick-cmds" aria-label="Portfolio commands" onClick={e => e.stopPropagation()}>
-        <div className="t-secondary-commands" ref={secondaryRef}>
-          {QUICK_COMMANDS.filter(cmd => !HIDDEN_QUICK_COMMANDS.includes(cmd)).map(cmd => (
-            <button
-              key={cmd}
-              className="t-quick-btn"
-              onClick={() => handleQuickCmd(cmd)}
-              type="button"
-            >
-              {cmd}
-            </button>
-          ))}
-          <button
-            ref={icpTriggerRef}
-            className="t-quick-btn t-icp-trigger"
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={icpOpen}
-            aria-controls="t-icp-dialog"
-            onClick={() => {
-              setSettingsOpen(false);
-              setIcpOpen(true);
-            }}
-          >
-            <img
-              className="t-icp-logo"
-              src={miitLogo}
-              alt=""
-              aria-hidden="true"
-            />
-            <span>{ui.terminal.icp.label}</span>
-          </button>
-        </div>
-      </nav>
-
-      {/* Output + Input Area */}
-      <main id="terminal-content" className="t-output" tabIndex={-1} aria-label="Portfolio and terminal output">
-        <h1 className="t-sr-only">Hongzhe Xie — Software engineering portfolio</h1>
-        {history.map(entry => (
-          <div ref={entry === history[history.length - 1] ? latestEntryRef : null} key={entry.id} className="t-entry" role="group" aria-label={entry.cmd ? `Command: ${entry.cmd}` : 'Welcome'}>
-            {entry.cmd && (
-              <div className="t-prompt-line">
-                <span className="t-prompt" aria-hidden="true">{formatPrompt(entry.cwd)}</span>
-                <span className="t-cmd-text">&nbsp;{entry.cmd}</span>
-              </div>
-            )}
-            {entry.output.map((item, idx) => (
-              <TerminalItem key={idx} item={item} idx={idx} />
+      <TerminalWindow
+        {...windowProps}
+        settings={settings}
+        onMinimize={() => {
+          setSettingsOpen(false);
+          windowProps.onMinimize();
+        }}
+      >
+        {/* Quick Command Buttons */}
+        <nav className="t-quick-cmds" aria-label="Portfolio commands" onClick={e => e.stopPropagation()}>
+          <div className="t-secondary-commands" ref={secondaryRef}>
+            {QUICK_COMMANDS.filter(cmd => !HIDDEN_QUICK_COMMANDS.includes(cmd)).map(cmd => (
+              <button
+                key={cmd}
+                className="t-quick-btn"
+                onClick={() => handleQuickCmd(cmd)}
+                type="button"
+              >
+                {cmd}
+              </button>
             ))}
+            <button
+              ref={icpTriggerRef}
+              className="t-quick-btn t-icp-trigger"
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={icpOpen}
+              aria-controls="t-icp-dialog"
+              onClick={() => {
+                setSettingsOpen(false);
+                setIcpOpen(true);
+              }}
+            >
+              <img
+                className="t-icp-logo"
+                src={miitLogo}
+                alt=""
+                aria-hidden="true"
+              />
+              <span>{ui.terminal.icp.label}</span>
+            </button>
           </div>
-        ))}
+        </nav>
 
-        {/* Current input line */}
-        <div className="t-input-wrapper">
-          <span className="t-prompt">{formatPrompt(cwd)}</span>
-          <input
-            ref={inputRef}
-            className="t-input"
-            value={inputValue}
-            onChange={e => handleInputChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onClick={e => e.stopPropagation()}
-            spellCheck={false}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            enterKeyHint="send"
-            aria-label="Terminal input"
-            aria-describedby="terminal-input-help"
-          />
-        </div>
-        <p id="terminal-input-help" className="t-sr-only">
-          {touch
-            ? 'Tap a button above, or type a command and press Enter.'
-            : 'Type a command and press Enter. ↑/↓ browse history; Ctrl+Space completes.'}
-        </p>
-        {tabHint && <div className="t-line t-dim">{tabHint}</div>}
+        {/* Output + Input Area */}
+        <main id="terminal-content" className="t-output" tabIndex={-1} aria-label="Portfolio and terminal output">
+          <h1 className="t-sr-only">Hongzhe Xie — Software engineering portfolio</h1>
+          {history.map(entry => (
+            <div ref={entry === history[history.length - 1] ? latestEntryRef : null} key={entry.id} className="t-entry" role="group" aria-label={entry.cmd ? `Command: ${entry.cmd}` : 'Welcome'}>
+              {entry.cmd && (
+                <div className="t-prompt-line">
+                  <span className="t-prompt" aria-hidden="true">{formatPrompt(entry.cwd)}</span>
+                  <span className="t-cmd-text">&nbsp;{entry.cmd}</span>
+                </div>
+              )}
+              {entry.output.map((item, idx) => (
+                <TerminalItem key={idx} item={item} idx={idx} />
+              ))}
+            </div>
+          ))}
 
-        <div ref={bottomRef} />
-      </main>
+          {/* Current input line */}
+          <div className="t-input-wrapper">
+            <span className="t-prompt">{formatPrompt(cwd)}</span>
+            <input
+              ref={inputRef}
+              className="t-input"
+              value={inputValue}
+              onChange={e => handleInputChange(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onClick={e => e.stopPropagation()}
+              spellCheck={false}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              enterKeyHint="send"
+              aria-label="Terminal input"
+              aria-describedby="terminal-input-help"
+            />
+          </div>
+          <p id="terminal-input-help" className="t-sr-only">
+            {touch
+              ? 'Tap a button above, or type a command and press Enter.'
+              : 'Type a command and press Enter. ↑/↓ browse history; Ctrl+Space completes.'}
+          </p>
+          {tabHint && <div className="t-line t-dim">{tabHint}</div>}
+
+          <div ref={bottomRef} />
+        </main>
+      </TerminalWindow>
       <div className="t-sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
     </div>
   );

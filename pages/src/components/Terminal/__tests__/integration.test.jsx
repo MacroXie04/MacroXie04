@@ -1,4 +1,4 @@
-import { render, fireEvent, createEvent, screen, within } from '@testing-library/react';
+import { act, render, fireEvent, createEvent, screen, waitFor, within } from '@testing-library/react';
 import Terminal from '../index';
 
 function type(input, value) {
@@ -18,6 +18,61 @@ describe('Terminal UI integration', () => {
     const input = screen.getByLabelText('Terminal input');
     type(input, 'echo integration-ok');
     expect(screen.getByText('integration-ok')).toBeInTheDocument();
+  });
+
+  test('minimizing and restoring keeps the same session, including unfinished input', async () => {
+    render(<Terminal />);
+    const input = screen.getByLabelText('Terminal input');
+    type(input, 'echo still-running');
+    fireEvent.change(input, { target: { value: 'proj' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Minimize terminal' }));
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    const restore = screen.getByRole('button', { name: 'Restore terminal' });
+    expect(restore).toHaveFocus();
+    fireEvent.click(restore);
+    await waitFor(() => expect(input).toHaveFocus());
+    expect(screen.getByText('still-running')).toBeInTheDocument();
+    expect(screen.getByRole('textbox')).toHaveValue('proj');
+    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(input).toHaveValue('echo still-running');
+  });
+
+  test('the Dock focuses the open terminal and keeps it mounted through the close animation', () => {
+    const { container } = render(<Terminal />);
+    const dock = within(screen.getByRole('group', { name: 'Dock' }));
+    const launcher = dock.getByRole('button', { name: 'Focus terminal' });
+    expect(launcher.querySelector('img')).toHaveAttribute('src', '/images/mac-terminal.png');
+    fireEvent.click(launcher);
+    const input = screen.getByLabelText('Terminal input');
+    expect(input).toHaveFocus();
+
+    const animation = {};
+    container.querySelector('.t-window').animate = jest.fn(() => animation);
+    fireEvent.click(screen.getByRole('button', { name: 'Close terminal' }));
+    expect(input).toBeInTheDocument();
+    act(() => animation.onfinish());
+    expect(input).not.toBeInTheDocument();
+    expect(dock.getByRole('button', { name: 'Open terminal' })).toHaveFocus();
+  });
+
+  test('closing returns to the desktop, then opening creates a fresh terminal', async () => {
+    render(<Terminal />);
+    const input = screen.getByLabelText('Terminal input');
+    type(input, 'echo old-output');
+    fireEvent.change(input, { target: { value: 'unfinished' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close terminal' }));
+    expect(input).not.toBeInTheDocument();
+    const open = screen.getByRole('button', { name: 'Open terminal' });
+    expect(open).toHaveFocus();
+    fireEvent.click(open);
+    expect(screen.getByRole('group', { name: 'Welcome' })).toBeInTheDocument();
+    expect(screen.queryByText('old-output')).not.toBeInTheDocument();
+    const newInput = screen.getByLabelText('Terminal input');
+    await waitFor(() => expect(newInput).toHaveFocus());
+    fireEvent.keyDown(newInput, { key: 'ArrowUp' });
+    expect(newInput).toHaveValue('');
   });
 
   test('opens ICP details with the official MIIT query link', () => {

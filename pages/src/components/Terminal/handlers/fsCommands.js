@@ -18,7 +18,7 @@ export function renderFileLine(line, lang) {
 
 export function pdfBinaryError(command, path) {
   return txt(
-    `${command}: ${path}: binary PDF — run \`cv\` or \`download resume\` to download it`,
+    `${command}: ${path}: binary PDF — run \`cv\` to preview or \`download resume\` to save it`,
     't-error',
   );
 }

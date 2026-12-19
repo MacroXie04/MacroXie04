@@ -38,8 +38,7 @@
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"Person","name":"Hongzhe Xie","url":"https://hongzhexie.com/","jobTitle":"Full-Stack Software Engineer","email":"mailto:index@hongzhexie.com","sameAs":["https://github.com/MacroXie04","https://www.linkedin.com/in/hongzhexie/"],"alumniOf":[{"@type":"CollegeOrUniversity","name":"University of California, Davis"},{"@type":"CollegeOrUniversity","name":"University of California, Merced"}]}
     </script>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/images/mac-terminal.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <style>
@@ -60,7 +59,7 @@
     <div id="root">
       <!-- portfolio-fallback:start -->
 <div class="portfolio-fallback"><main>
-<h1>Hongzhe Xie</h1><p>Full-Stack Software Engineer</p><p>I build secure web platforms, identity systems, and AI agents. At UC Merced, I operate a production platform connecting capstone teams with industry sponsors.</p>
+<h1>Hongzhe Xie</h1><p>Full-Stack Software Engineer</p>
 <nav aria-label="Contact and resume"><a href="/resume/Hongzhe_CV.pdf" download>Download resume</a><a href="mailto:index@hongzhexie.com">Email</a><a href="https://github.com/MacroXie04">GitHub</a><a href="https://www.linkedin.com/in/hongzhexie/">LinkedIn</a></nav>
 <h2>Selected work</h2>
 <details><summary>TokenRouter — One gateway for multiple AI providers, with secure routing and concurrency-safe token accounting.</summary><h3>The problem</h3><p>Applications need one gateway for different AI provider protocols, with usage accounting that stays consistent when requests overlap or fail.</p><h3>What I built</h3><p>Built an OpenAI-compatible LLM gateway that converts between provider protocols, routes by priority and weight with failure-aware retries, and reserves and settles token quotas concurrency-safely.</p><h3>An engineering decision</h3><p>User and API-token quota holds are paired in one database transaction. Settlement and refunds are idempotent, and durable reservation records keep failed operations available for reconciliation.</p><h3>Evidence in the code</h3><p>The test suites cover atomic settlement, repeated settlement and refunds, rollback on failure, and concurrent reservations that cannot overspend.</p><ul><li><a href="https://github.com/MacroXie04/TokenRouter/blob/07c00114f32e8075d3d00d042475cf4734008fa4/docs/architecture/README.md">Architecture overview</a></li><li><a href="https://github.com/MacroXie04/TokenRouter/blob/07c00114f32e8075d3d00d042475cf4734008fa4/internal/billing/relay_quota_reservation.go">Quota reservation implementation</a></li><li><a href="https://github.com/MacroXie04/TokenRouter/blob/07c00114f32e8075d3d00d042475cf4734008fa4/internal/billing/relay_quota_reservation_test.go">Atomicity and idempotency tests</a></li><li><a href="https://github.com/MacroXie04/TokenRouter/blob/07c00114f32e8075d3d00d042475cf4734008fa4/internal/billing/quota_settle_test.go">Concurrent quota tests</a></li></ul><p><a href="https://github.com/MacroXie04/TokenRouter">TokenRouter on GitHub</a></p></details>

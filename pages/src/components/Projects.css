@@ -35,10 +35,14 @@
 .p-step-detail { min-height: 140px; padding: 20px; border-left: 2px solid var(--t-accent); background: var(--t-bg); }
 .p-decision, .p-evidence { margin: 32px 0; max-width: 850px; }
 .p-footer { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--t-border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+@container terminal (max-width: 768px) {
+  .p-grid { grid-template-columns: 1fr; }
+  .p-card { padding: 18px; }
+}
 @media (max-width: 768px) {
-  .p-grid, .p-story-grid, .p-steps { grid-template-columns: 1fr; }
+  .p-story-grid, .p-steps { grid-template-columns: 1fr; }
   .p-main { padding: 28px 16px; }
-  .p-card, .p-walkthrough { padding: 18px; }
+  .p-walkthrough { padding: 18px; }
   .p-nav { gap: 16px; padding: 14px 16px; }
   .p-story-grid { gap: 24px; }
 }

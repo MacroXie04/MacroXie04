@@ -1,0 +1,267 @@
+.t-desktop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.t-window {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  container: terminal / size;
+  background: var(--t-bg);
+}
+
+/* Animate actual bounds so the terminal type stays at its normal size. */
+@media (prefers-reduced-motion: no-preference) {
+  .desk-layer:not([data-motion]) .t-desktop[data-zooming] .t-window {
+    transition-property: left, top, width, height, border-radius, box-shadow;
+    transition-duration: 420ms;
+    transition-timing-function: cubic-bezier(.32, .04, .16, 1);
+  }
+
+}
+
+/* The anchor stays at rest while the entire glass panel travels below the screen. */
+.t-dock-anchor {
+  --dock-gap: max(12px, env(safe-area-inset-bottom));
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: var(--dock-gap);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.t-dock {
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition: transform 360ms cubic-bezier(.2, .78, .22, 1), visibility 0s;
+  padding: 3px 11px 7px;
+  border: 1px solid rgb(255 255 255 / 56%);
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgb(255 255 255 / 34%), rgb(245 251 255 / 12%) 48%, rgb(255 255 255 / 25%));
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(20px) saturate(165%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 90%),
+    inset 0 -1px 2px rgb(255 255 255 / 62%),
+    inset 2px 0 5px rgb(255 255 255 / 28%),
+    inset -2px -2px 7px rgb(31 57 73 / 14%),
+    0 1px 2px rgb(19 30 36 / 22%),
+    0 8px 26px rgb(19 30 36 / 26%);
+}
+
+.t-workspace:has(.desk-layer[data-active="true"] .t-desktop:not(.is-floating)):not(:has(.desk-layer[data-motion])) .t-dock-anchor:not(:hover) .t-dock {
+  visibility: hidden;
+  transform: translateY(calc(100% + var(--dock-gap) + 20px));
+  transition: transform 300ms cubic-bezier(.45, 0, .65, 1), visibility 0s 300ms;
+  pointer-events: none;
+}
+
+/* Reach the bottom edge to reveal the Dock, then keep the gap to the icon active. */
+@media (hover: hover) and (pointer: fine) {
+  .t-workspace:has(.desk-layer[data-active="true"] .t-dot-green[data-fullscreen="true"]) .t-dock-anchor::before {
+    content: '';
+    position: absolute;
+    inset: auto -18px calc(-1 * var(--dock-gap));
+    height: 4px;
+    pointer-events: auto;
+  }
+
+  .t-workspace:has(.desk-layer[data-active="true"] .t-dot-green[data-fullscreen="true"]) .t-dock-anchor:hover::before {
+    height: calc(100% + var(--dock-gap));
+  }
+}
+
+.t-launcher {
+  display: block;
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+}
+
+.t-launcher img {
+  display: block;
+  width: min(66px, (100vw - 58px) / 6);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 24%));
+  transition: transform 190ms cubic-bezier(.2,.85,.3,1.3);
+  transform-origin: bottom center;
+}
+
+.t-launcher[data-launch="settings"] { margin-left: 16px; }
+.t-launcher[data-launch="settings"]::before {
+  content: '';
+  position: absolute;
+  inset: 12% auto 12% -9px;
+  width: 1px;
+  background: rgb(16 30 46 / 30%);
+  box-shadow: 1px 0 rgb(255 255 255 / 38%);
+}
+
+.t-launcher[data-running="true"]::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  left: calc(50% - 2.5px);
+  bottom: -2px;
+  background: rgb(18 23 27 / 85%);
+  box-shadow: 0 0 1px 1px rgb(255 255 255 / 40%);
+  border-radius: 50%;
+}
+
+.t-launcher span {
+  position: absolute;
+  white-space: nowrap;
+  bottom: calc(100% + 22px);
+  left: 50%;
+  padding: 4px 11px;
+  font: 500 13px/1.4 -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #16171a;
+  background: rgb(250 252 255 / 92%);
+  border-radius: 8px;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 20%);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.t-launcher span::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top-color: rgb(250 252 255 / 92%);
+}
+
+.t-launcher:focus-visible { outline: 2px solid white; }
+.t-launcher:active img { filter: brightness(.7); }
+@media (hover: hover) {
+  .t-launcher:not([data-motion]):hover img { transform: scale(1.24); }
+  .t-launcher:has(+ .t-launcher:hover) img { transform: translateX(-7%) scale(1.08); }
+  .t-launcher:hover + .t-launcher img { transform: translateX(7%) scale(1.08); }
+  .t-launcher:not([data-motion]):hover span {
+    opacity: 1;
+    transition: opacity 120ms 220ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-workspace .t-dock { transition: none !important; }
+  .t-workspace .t-launcher img { transform: none !important; transition: none; }
+}
+
+.is-floating .t-window {
+  border: 1px solid color-mix(in srgb, var(--t-text) 22%, var(--t-bg-bar));
+  border-radius: 13px;
+  box-shadow: 0 32px 74px -16px rgb(0 0 0 / 58%), 0 6px 16px rgb(0 0 0 / 24%);
+}
+
+.t-window .t-titlebar {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.t-window .t-output {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+.is-floating .t-titlebar {
+  cursor: grab;
+  touch-action: none;
+}
+
+.is-floating .t-titlebar:active { cursor: grabbing; }
+.is-floating .t-settings-panel { cursor: default; }
+
+button.t-dot {
+  position: relative;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+button.t-dot::before {
+  content: '';
+  position: absolute;
+  inset: -6px -3.5px;
+}
+
+.t-dots:is(:hover, :focus-within) button.t-dot:not(.t-dot-green)::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+}
+
+.t-dot-red::after {
+  background:
+    linear-gradient(45deg, transparent 42%, #621910 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, #621910 42% 58%, transparent 58%);
+}
+
+.t-dot-yellow::after {
+  background: linear-gradient(#694403 0 0) center / 100% 1.5px no-repeat;
+}
+
+.t-dot-green svg {
+  display: block;
+  margin: auto;
+  fill: #0c4117;
+  pointer-events: none;
+}
+
+.t-dots:not(:hover, :focus-within) .t-dot-green[data-fullscreen="false"] svg {
+  visibility: hidden;
+}
+
+@media (pointer: coarse) {
+  .t-titlebar .t-dots { gap: 17px; }
+  button.t-dot::before { inset: -10px -8px; }
+}
+
+/* Keep the edge targets mostly outside the frame, clear of the scrollbar. */
+.t-resize {
+  position: absolute;
+  user-select: none;
+  touch-action: none;
+}
+
+.t-resize-n, .t-resize-s { left: 10px; right: 10px; height: 10px; cursor: ns-resize; }
+.t-resize-e, .t-resize-w { top: 10px; bottom: 10px; width: 9px; cursor: ew-resize; }
+.t-resize-n { top: -7px; }
+.t-resize-s { bottom: -7px; }
+.t-resize-e { right: -7px; }
+.t-resize-w { left: -7px; }
+
+.t-resize-ne, .t-resize-nw, .t-resize-se, .t-resize-sw { width: 22px; height: 22px; }
+.t-resize-ne { top: -6px; right: -6px; cursor: nesw-resize; }
+.t-resize-nw { top: -6px; left: -6px; cursor: nwse-resize; }
+.t-resize-sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.t-resize-se { bottom: -6px; right: -6px; cursor: nwse-resize; width: 30px; height: 30px; }
+
+.t-resize-se::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  bottom: 12px;
+  right: 12px;
+  background: repeating-linear-gradient(135deg, transparent 0 3px, var(--t-dim) 3px 4.5px);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  opacity: 0.65;
+}
+.t-resize-se:hover::after { opacity: 1; }

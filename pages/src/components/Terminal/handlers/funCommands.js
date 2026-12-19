@@ -75,7 +75,7 @@ export function cmdNeofetch() {
 // cowsay / cowthink — a cow with a speech (or thought) bubble.
 export function cmdCowsay(args = [], name = 'cowsay') {
   const think = name === 'cowthink';
-  const text = args && args.length ? args.join(' ') : (PROFILE.tagline || PROFILE.role);
+  const text = args && args.length ? args.join(' ') : PROFILE.role;
   const border = '-'.repeat(text.length + 2);
   const cow = think
     ? [

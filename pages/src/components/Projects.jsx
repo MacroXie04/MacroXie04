@@ -27,24 +27,25 @@ export function FeaturedProjects() {
 }
 
 export function ProjectWalkthrough({ project }) {
-  const [step, setStep] = useState(0);
-  const flow = project.caseStudy.flow;
+  const [selectedStepIndex, setSelectedStepIndex] = useState(0);
+  const walkthroughSteps = project.caseStudy.flow;
+  const walkthroughStep = walkthroughSteps[selectedStepIndex];
   return (
     <section className="p-walkthrough" aria-labelledby="walkthrough-title">
       <h2 id="walkthrough-title">{project.caseStudy.flowTitle}</h2>
       <p className="p-muted">Architecture walkthrough. Select a step to follow the flow.</p>
       <ol className="p-steps">
-        {flow.map((item, index) => (
+        {walkthroughSteps.map((item, index) => (
           <li key={item.title}>
-            <button type="button" aria-current={step === index ? 'step' : undefined} aria-controls="walkthrough-detail" onClick={() => setStep(index)}>
+            <button type="button" aria-current={selectedStepIndex === index ? 'step' : undefined} aria-controls="walkthrough-detail" onClick={() => setSelectedStepIndex(index)}>
               <span className="p-step-number" aria-hidden="true">0{index + 1}</span>{item.title}
             </button>
           </li>
         ))}
       </ol>
       <div id="walkthrough-detail" className="p-step-detail" aria-live="polite" aria-atomic="true">
-        <h3>{step + 1}. {flow[step].title}</h3>
-        <p>{flow[step].description}</p>
+        <h3>{selectedStepIndex + 1}. {walkthroughStep.title}</h3>
+        <p>{walkthroughStep.description}</p>
       </div>
     </section>
   );

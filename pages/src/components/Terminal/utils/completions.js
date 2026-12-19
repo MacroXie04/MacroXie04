@@ -36,8 +36,10 @@ export function getCompletions(input, cwd) {
     const completedArgs = afterSpace ? args : args.slice(0, -1);
     const argIndex = completedArgs.length;
     const slash = partialArg.lastIndexOf('/');
-    const dirPart = slash >= 0 ? partialArg.slice(0, slash + 1) : '';
-    const basePart = slash >= 0 ? partialArg.slice(slash + 1) : partialArg;
+    const hasNonLeadingSlash = slash >= 0;
+    const pathSplitIndex = slash + 1;
+    const dirPart = hasNonLeadingSlash ? partialArg.slice(0, pathSplitIndex) : '';
+    const basePart = hasNonLeadingSlash ? partialArg.slice(pathSplitIndex) : partialArg;
     const candidates = desc.completer({
       cwd,
       input,

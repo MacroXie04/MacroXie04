@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { resumePdf } from '@assets/data/terminal/filesystem.json';
-import AppWindow from '../Terminal/TerminalWindow';
+import AppWindow, { COMPACT_WIDTH } from '../Terminal/TerminalWindow';
 import { animateWindow } from '../Terminal/utils/windowMotion';
 import { readPreference, savePreference } from '../Terminal/utils/displayPreferences';
 import { Finder, Contacts, Music, Settings, WALLPAPERS } from './Apps';
@@ -19,6 +19,22 @@ const APPS = [
 
 const icon = id => `/images/mac-${id}.png`;
 const appFor = id => APPS.find(app => app.id === id);
+const TERMINAL_WINDOWS = [{ id: 'terminal', minimized: false }];
+
+function useTerminalOnly() {
+  const [touch] = useState(() => window.matchMedia?.('(hover: none) and (pointer: coarse)'));
+  const [terminalOnly, setTerminalOnly] = useState(() => window.innerWidth <= COMPACT_WIDTH || Boolean(touch?.matches));
+  useLayoutEffect(() => {
+    const update = () => setTerminalOnly(window.innerWidth <= COMPACT_WIDTH || Boolean(touch?.matches));
+    window.addEventListener('resize', update);
+    touch?.addEventListener?.('change', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      touch?.removeEventListener?.('change', update);
+    };
+  }, [touch]);
+  return terminalOnly;
+}
 
 function Clock({ hour12 }) {
   const [now, setNow] = useState(() => new Date());
@@ -132,7 +148,9 @@ function MenuBar({ active, windows, open, change, hour12 }) {
 
 export default function Desktop({ terminal: TerminalSession }) {
   // Store stacking order separately from DOM order so changing focus never reloads an iframe.
-  const [windows, setWindows] = useState([{ id: 'terminal', minimized: false }]);
+  const terminalOnly = useTerminalOnly();
+  const [desktopWindows, setWindows] = useState(TERMINAL_WINDOWS);
+  const windows = terminalOnly ? TERMINAL_WINDOWS : desktopWindows;
   const active = windows.findLast(w => !w.minimized)?.id;
   const workspace = useRef(null);
   const [wallpaper, setWallpaper] = useState(() =>
@@ -147,6 +165,19 @@ export default function Desktop({ terminal: TerminalSession }) {
   function bringForward(id) {
     setWindows(prev => [...prev.filter(w => w.id !== id), { id, minimized: false }]);
   }
+
+  useLayoutEffect(() => {
+    if (!terminalOnly) return;
+    // Cancel only after the Dock is gone, so a late callback cannot hide Terminal.
+    const moving = workspace.current.querySelector('[data-app="terminal"][data-motion]');
+    if (moving) {
+      delete moving.dataset.motion;
+      moving.querySelector('.t-window').getAnimations?.().forEach(animation => animation.cancel());
+    }
+    // Carry the session back to desktop even if it was previously closed or minimized.
+    bringForward('terminal');
+  }, [terminalOnly]);
+
   function focusApp(layer) {
     const input = !window.matchMedia?.('(pointer: coarse)').matches && layer.querySelector('.t-input');
     (input || layer.querySelector('.t-window'))?.focus({ preventScroll: true });
@@ -170,7 +201,7 @@ export default function Desktop({ terminal: TerminalSession }) {
     layer.dataset.motion = action;
     const animation = animateWindow(layer.querySelector('.t-window'), launcher, action);
     function finish() {
-      if (!layer.isConnected) return;
+      if (!layer.isConnected || !launcher.isConnected) return;
       const wasFront = layer.dataset.active === 'true';
       if (!opening) {
         flushSync(() => setWindows(prev => next === 'closed'
@@ -194,9 +225,10 @@ export default function Desktop({ terminal: TerminalSession }) {
   const open = id => changeWindow(id, 'open');
 
   return (
-    <div className="t-workspace" ref={workspace} data-state={active ? 'open' : 'idle'} data-wallpaper={wallpaper}>
-      <Wallpaper selected={background} />
-      <MenuBar active={active} windows={windows} open={open} change={changeWindow} hour12={hour12} />
+    <div className="t-workspace" ref={workspace} data-state={active ? 'open' : 'idle'}
+      data-terminal-only={terminalOnly || undefined} data-wallpaper={wallpaper}>
+      {!terminalOnly && <Wallpaper selected={background} />}
+      {!terminalOnly && <MenuBar active={active} windows={windows} open={open} change={changeWindow} hour12={hour12} />}
       {APPS.map(({ id, name, title, layout, component: Content }) => {
         const index = windows.findIndex(w => w.id === id);
         if (index < 0) return null;
@@ -205,7 +237,7 @@ export default function Desktop({ terminal: TerminalSession }) {
           if (id !== active && !minimized) bringForward(id);
         };
         const windowProps = {
-          active: id === active, minimized, layout,
+          active: id === active, minimized, layout, terminalOnly,
           onClose: () => changeWindow(id, 'closed'),
           onMinimize: () => changeWindow(id, 'minimized'),
         };
@@ -213,7 +245,7 @@ export default function Desktop({ terminal: TerminalSession }) {
           <div key={id} className="desk-layer" data-app={id} data-active={id === active}
             style={{ zIndex: index + 1 }} hidden={minimized}
             onPointerDownCapture={activate} onFocusCapture={activate}>
-            {id === 'terminal' ? <TerminalSession windowProps={windowProps} open={open} /> : (
+            {id === 'terminal' ? <TerminalSession windowProps={windowProps} open={terminalOnly ? undefined : open} /> : (
               <AppWindow {...windowProps} name={name} title={title || name}>
                 <Content open={open} preferences={preferences} />
               </AppWindow>
@@ -221,7 +253,7 @@ export default function Desktop({ terminal: TerminalSession }) {
           </div>
         );
       })}
-      <div className="t-dock-anchor">
+      {!terminalOnly && <div className="t-dock-anchor">
         <div className="t-dock" role="group" aria-label="Dock">
           {APPS.map(({ id, name }) => {
             const current = windows.find(w => w.id === id);
@@ -236,7 +268,7 @@ export default function Desktop({ terminal: TerminalSession }) {
             );
           })}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

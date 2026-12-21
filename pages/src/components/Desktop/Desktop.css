@@ -9,6 +9,7 @@
   overflow: clip;
   background: #20252a;
 }
+.t-workspace[data-terminal-only] { --bar-height: 0px; }
 
 /* Fade only the incoming photo so the desktop stays opaque throughout. */
 .desk-wallpaper {
@@ -126,15 +127,6 @@
 .desk-list img { width: 22px; }
 .desk-list span { margin-left: auto; }
 .desk-list hr { border: none; border-top: var(--divider); margin: 5px 9px; }
-@media (max-width: 660px) {
-  .desk-bar { padding: 0 10px 0 4px; font-size: 13px; }
-  .desk-menu > button, .desk-active { padding-inline: 8px; }
-  .desk-active { white-space: nowrap; }
-  .desk-bar time span { display: none; }
-  .desk-menu { position: static; }
-  .desk-list { left: 6px; }
-}
-@media (max-width: 380px) { .desk-active { display: none; } }
 
 /* Shared application chrome */
 .desk-layer:not([data-app="terminal"]) .t-window {

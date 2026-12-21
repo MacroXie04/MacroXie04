@@ -32,7 +32,7 @@ export function cmdResume() {
       txt(`  ${PROFILE.education}`, 't-dim'),
       ...(latest ? [txt(`  Latest: ${latest.title} @ ${latest.org}`, 't-dim')] : []),
       txt(''),
-      txt('  Opening the PDF in Preview…', 't-dim'),
+      txt('  Opening the résumé PDF…', 't-dim'),
       { type: 'link', text: '  Open PDF', href: url },
       { type: 'link', text: `  Download ${PDF_DOWNLOAD_FILENAME}`, href: url, download: PDF_DOWNLOAD_FILENAME },
       txt(''),

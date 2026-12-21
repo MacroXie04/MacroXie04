@@ -6,6 +6,8 @@ const MARGIN = 8;
 const MIN_WIDTH = 520;
 const MIN_HEIGHT = 416;
 const DOCK_SPACE = 96;
+// The original 1080px text column plus its two 20px gutters.
+export const COMPACT_WIDTH = 1120;
 const EDGES = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 const ARROWS = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
@@ -40,7 +42,7 @@ function adjustWindow(rect, edge, dx, dy, desktop) {
 
 export default function TerminalWindow({
   name = 'terminal', title = ui.terminal.windowTitle, layout, active = true,
-  settings, minimized, onClose, onMinimize, children,
+  settings, minimized, onClose, onMinimize, terminalOnly = false, children,
 }) {
   const helpId = useId();
   const desktopRef = useRef(null);
@@ -57,10 +59,10 @@ export default function TerminalWindow({
       setZooming(false);
       const width = element.clientWidth;
       const height = element.clientHeight - DOCK_SPACE;
-      // The original 1080px text column plus its two 20px gutters.
-      setDesktop(width > 1120 && height >= MIN_HEIGHT + 2 * MARGIN ? { width, height } : null);
+      setDesktop(!terminalOnly && width > COMPACT_WIDTH && height >= MIN_HEIGHT + 2 * MARGIN ? { width, height } : null);
     };
     measure();
+    if (terminalOnly) return undefined;
     if (!window.ResizeObserver) {
       window.addEventListener('resize', measure);
       return () => window.removeEventListener('resize', measure);
@@ -68,7 +70,7 @@ export default function TerminalWindow({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [terminalOnly]);
 
   // Narrow screens fill the viewport automatically, without entering desktop full screen.
   const fullScreenVisible = Boolean(active && desktop && maximized && !minimized);
@@ -139,8 +141,13 @@ export default function TerminalWindow({
           }}
         >
           <div className="t-dots">
-            <button type="button" className="t-dot t-dot-red" aria-label={`Close ${name}`} title={`Close ${name}`} onClick={onClose} />
-            <button type="button" className="t-dot t-dot-yellow" aria-label={`Minimize ${name}`} title={`Minimize ${name}`} onClick={onMinimize} />
+            {terminalOnly ? <>
+              <span className="t-dot t-dot-red" />
+              <span className="t-dot t-dot-yellow" />
+            </> : <>
+              <button type="button" className="t-dot t-dot-red" aria-label={`Close ${name}`} title={`Close ${name}`} onClick={onClose} />
+              <button type="button" className="t-dot t-dot-yellow" aria-label={`Minimize ${name}`} title={`Minimize ${name}`} onClick={onMinimize} />
+            </>}
             {desktop ? (
               <button
                 type="button"
